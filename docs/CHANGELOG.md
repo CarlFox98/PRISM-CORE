@@ -3,6 +3,25 @@
 All notable changes to PRISM. Loosely follows [Keep a Changelog](https://keepachangelog.com)
 and [Semantic Versioning](https://semver.org).
 
+## [2.7.2] - 2026-11-04
+
+### Added
+- `scripts/render-branding.mjs` + `tools/render-branding.bat` — render the
+  branding sources to PNG using the Playwright already in `devDependencies`.
+  `branding/2.x/source/render.py` needs Python's Playwright, which isn't
+  installed here; output names and sizes match it exactly, so the two are
+  interchangeable.
+
+### Fixed
+- **The 2.1 offline banner rendered without the avatar.** `soft-offline.html`
+  and `youtube-banner.html` both reference `avatar_hi.png`, which no longer
+  existed anywhere on disk — lost when `branding/` was reorganised into
+  `2.0/` and `2.1/`. Rendering produced a blank iridescent disc where the
+  portrait belongs. Restored from the live 600×600 Twitch avatar, which is
+  double the 300×300 the 2.0 source used, so the portrait is sharper than
+  the banner currently on the channel. All local image references across
+  every branding source now resolve.
+
 ## [2.7.1] - 2026-11-04
 
 ### Fixed
