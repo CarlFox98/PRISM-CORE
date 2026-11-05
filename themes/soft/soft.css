@@ -3,10 +3,15 @@
    Warm and playful: pastel iridescence, sticker cards with offset
    shadows, rounded type (Sora + Nunito), paw marks.
 
-   Rules this set keeps:
-   • Nothing on stream below 22px (labels) / 24px (content).
-   • One thing moves continuously per scene (the background blobs,
-     very slowly); everything else animates in once and stays still.
+   Motion rules this set keeps (2.7):
+   • Layered ambient motion: the blobs drift at three different
+     speeds and distances (parallax), the paws breathe, and a slow
+     sheen crosses the chips. Nothing is fast and nothing loops
+     under ~7s, so it reads as "alive", not "busy".
+   • Everything that moves animates transform/opacity ONLY and sits
+     on its own compositor layer, so motion costs GPU time, not
+     layout or paint. That keeps OBS at frame rate while encoding.
+   • Content still animates in once and then holds still.
    ============================================================ */
 @import url('../../fonts/prism-fonts.css');
 
@@ -19,20 +24,64 @@
 }
 *{ margin:0; padding:0; box-sizing:border-box; }
 html,body{ width:1920px; height:1080px; overflow:hidden; background:var(--bg); color:var(--ink);
-  font-family:var(--body); font-weight:700; -webkit-font-smoothing:antialiased; }
+  font-family:var(--body); font-weight:700; -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility; }
 [hidden]{ display:none !important; }
 button{ font:inherit; color:inherit; }
 
 /* ---------- stage + blobs ---------- */
 .stage{ position:relative; width:1920px; height:1080px; overflow:hidden; background:var(--bg); }
 .stage > *{ position:absolute; z-index:2; }
-.blob{ z-index:0; border-radius:50%; filter:blur(120px); pointer-events:none; animation:drift 38s ease-in-out infinite alternate; }
+
+/* Each blob is its own compositor layer. Without will-change the browser
+   re-rasterizes a 900px blur(120px) surface on every frame of the drift;
+   promoted, the blurred bitmap is rasterized once and only transformed. */
+.blob{ z-index:0; border-radius:50%; filter:blur(120px); pointer-events:none;
+  will-change:transform, opacity; transform:translateZ(0); backface-visibility:hidden;
+  animation:drift 38s ease-in-out infinite alternate; }
 .blob.b1{ left:-200px; top:-240px; width:900px; height:900px; background:var(--mint); opacity:.26; }
-.blob.b2{ right:-180px; top:-120px; width:800px; height:800px; background:var(--lilac); opacity:.34; animation-duration:46s; animation-direction:alternate-reverse; }
-.blob.b3{ right:200px; bottom:-380px; width:900px; height:900px; background:var(--peach); opacity:.26; animation-duration:52s; }
-@keyframes drift{ from{ transform:translate(0,0) scale(1); } to{ transform:translate(90px,60px) scale(1.12); } }
-.paw{ z-index:1; color:var(--ink); opacity:.14; }
+.blob.b2{ right:-180px; top:-120px; width:800px; height:800px; background:var(--lilac); opacity:.34;
+  animation-name:drift-2; animation-duration:46s; animation-direction:alternate-reverse; }
+.blob.b3{ right:200px; bottom:-380px; width:900px; height:900px; background:var(--peach); opacity:.26;
+  animation-name:drift-3; animation-duration:52s; }
+
+/* Parallax: three different travel distances read as three depths. The far
+   blob barely moves, the near one swings widest. */
+@keyframes drift   { from{ transform:translate3d(0,0,0) scale(1); }
+                     to  { transform:translate3d(90px,60px,0) scale(1.12); } }
+@keyframes drift-2 { from{ transform:translate3d(0,0,0) scale(1.04); }
+                     to  { transform:translate3d(-150px,40px,0) scale(.94); } }
+@keyframes drift-3 { from{ transform:translate3d(0,0,0) scale(.98); }
+                     to  { transform:translate3d(60px,-90px,0) scale(1.1); } }
+
+/* ---------- paw marks ---------- */
+/* Richer than a flat silhouette: a soft drop shadow lifts them off the
+   background and a gradient mask fades each pad so they read as lit from
+   the top-left instead of as a sticker cut-out. */
+.paw{ z-index:1; color:var(--ink); opacity:.14;
+  filter:drop-shadow(0 4px 10px rgba(10,4,24,.45));
+  -webkit-mask-image:linear-gradient(145deg,#000 25%,rgba(0,0,0,.45) 85%);
+          mask-image:linear-gradient(145deg,#000 25%,rgba(0,0,0,.45) 85%);
+  will-change:transform, opacity; animation:paw-breathe 11s ease-in-out infinite alternate; }
 .paw svg{ display:block; fill:currentColor; }
+/* Five phase buckets so a wall of paws (the wallpaper has nine) breathes
+   organically instead of in lockstep. nth-child cycles predictably whatever
+   element types sit between them. */
+.paw:nth-child(5n+1){ animation-duration:11s; animation-delay:-1s; }
+.paw:nth-child(5n+2){ animation-duration:14s; animation-delay:-5s; }
+.paw:nth-child(5n+3){ animation-duration:17s; animation-delay:-9s; }
+.paw:nth-child(5n+4){ animation-duration:13s; animation-delay:-3s; }
+.paw:nth-child(5n+5){ animation-duration:16s; animation-delay:-7s; }
+/* Each paw carries its own rotate() inline, so movement uses the independent
+   `translate` property rather than transform: that composes with the authored
+   angle instead of overwriting it.
+   Deliberately translate ONLY. The wallpaper fades its nine paws along a
+   ramp (.05 up to .17) to build depth, and animating opacity here would
+   overwrite every one of those authored values and flatten the gradient. */
+@keyframes paw-breathe{
+  from{ translate:0 0; }
+  to  { translate:0 -14px; }
+}
 
 /* ---------- type ---------- */
 .title{ font-family:var(--display); font-size:150px; font-weight:800; line-height:1; letter-spacing:-4px; }
@@ -43,25 +92,47 @@ button{ font:inherit; color:inherit; }
 /* ---------- stickers + cards ---------- */
 .sticker{ display:inline-flex; align-items:center; gap:12px; padding:12px 26px; border-radius:999px;
   background:var(--ink); color:var(--bg); font-family:var(--display); font-weight:800; font-size:28px;
-  box-shadow:6px 6px 0 var(--shadow); }
+  box-shadow:6px 6px 0 var(--shadow), 0 2px 18px rgba(10,4,24,.35); }
 /* tilt via --r so the pop-in animation keeps it */
 .tilt-l{ --r:-4deg; } .tilt-r{ --r:3deg; } .tilt-s{ --r:-1.5deg; }
 .sticker,.tag,.card,.tilt-l,.tilt-r,.tilt-s{ transform:rotate(var(--r,0deg)); }
 .tag{ display:inline-flex; align-items:center; padding:10px 24px; border-radius:16px; font-size:26px; font-weight:800;
-  color:var(--bg); background:var(--mint); box-shadow:5px 5px 0 var(--shadow); }
+  color:var(--bg); background:var(--mint); box-shadow:5px 5px 0 var(--shadow), 0 2px 14px rgba(10,4,24,.3); }
 .tag.pink{ background:var(--pink); } .tag.lilac{ background:var(--lilac); } .tag.sky{ background:var(--sky); } .tag.butter{ background:var(--butter); }
 .card{ background:var(--card); border:3px solid var(--lilac); border-radius:28px; padding:24px 28px;
-  box-shadow:8px 8px 0 var(--shadow); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); }
+  box-shadow:8px 8px 0 var(--shadow), 0 4px 24px rgba(10,4,24,.3);
+  -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); }
 .card.cream{ background:var(--ink); color:var(--bg); border-color:var(--ink); }
 
+/* A slow iridescent sheen crossing the chips. The highlight is a child layer
+   moved with transform, so it composites: animating background-position here
+   would repaint the chip every frame instead. */
+.sticker,.tag{ position:relative; overflow:hidden; isolation:isolate; }
+.sticker::after,.tag::after{
+  content:""; position:absolute; top:-60%; bottom:-60%; left:-40%; width:34%;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);
+  transform:translate3d(-260%,0,0) rotate(8deg); pointer-events:none;
+  will-change:transform; animation:sheen 9s ease-in-out infinite; }
+.tag::after{ animation-duration:11s; animation-delay:-3s; }
+.sticker:nth-of-type(2n)::after{ animation-delay:-5s; }
+@keyframes sheen{
+  0%, 62%  { transform:translate3d(-260%,0,0) rotate(8deg); }
+  86%,100% { transform:translate3d(520%,0,0)  rotate(8deg); }
+}
+
 /* avatar in an iridescent ring */
-.avatar{ width:340px; height:340px; border-radius:50%; padding:10px; background:var(--iris); box-shadow:10px 12px 0 var(--shadow); }
-.avatar img{ width:100%; height:100%; border-radius:50%; object-fit:cover; display:block; border:6px solid var(--bg); background:#2a1d48; }
+.avatar{ width:340px; height:340px; border-radius:50%; padding:10px; background:var(--iris);
+  box-shadow:10px 12px 0 var(--shadow), 0 6px 30px rgba(10,4,24,.4);
+  will-change:transform; animation:avatar-bob 9s ease-in-out infinite alternate; }
+.avatar img{ width:100%; height:100%; border-radius:50%; object-fit:cover; display:block;
+  border:6px solid var(--bg); background:#2a1d48; image-rendering:auto; }
+@keyframes avatar-bob{ from{ transform:translate3d(0,0,0); } to{ transform:translate3d(0,-9px,0); } }
 
 /* socials as pastel chips */
 .socials{ display:flex; gap:18px; flex-wrap:wrap; }
 .social-item{ display:inline-flex; align-items:center; gap:10px; padding:14px 26px; border-radius:999px;
-  color:var(--bg); font-weight:800; font-size:24px; box-shadow:5px 5px 0 var(--shadow); background:var(--sky); }
+  color:var(--bg); font-weight:800; font-size:24px;
+  box-shadow:5px 5px 0 var(--shadow), 0 2px 14px rgba(10,4,24,.3); background:var(--sky); }
 .social-item:nth-child(4n+2){ background:var(--peach); }
 .social-item:nth-child(4n+3){ background:var(--mint); }
 .social-item:nth-child(4n+4){ background:var(--lilac); }
@@ -73,16 +144,95 @@ button{ font:inherit; color:inherit; }
 .goal{ display:flex; flex-direction:column; gap:10px; }
 .goal .top{ display:flex; justify-content:space-between; font-size:24px; font-weight:800; }
 .goal .top .k{ color:var(--soft); }
-.goal .track{ height:28px; border-radius:999px; background:rgba(255,255,255,0.12); border:3px solid var(--ink); overflow:hidden; }
-.goal .fill{ height:100%; width:0; border-radius:999px; background:linear-gradient(90deg,var(--mint),var(--sky),var(--lilac),var(--pink));
+.goal .track{ height:28px; border-radius:999px; background:rgba(255,255,255,0.12); border:3px solid var(--ink);
+  overflow:hidden; position:relative; }
+.goal .fill{ height:100%; width:0; border-radius:999px; position:relative; overflow:hidden;
+  background:linear-gradient(90deg,var(--mint),var(--sky),var(--lilac),var(--pink));
   transition:width 1.2s cubic-bezier(.16,1,.3,1); }
+/* travelling glint along the filled part */
+.goal .fill::after{ content:""; position:absolute; inset:0 auto 0 0; width:28%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);
+  transform:translate3d(-120%,0,0); will-change:transform;
+  animation:glint 6s ease-in-out infinite; }
+@keyframes glint{ 0%,55%{ transform:translate3d(-120%,0,0); } 85%,100%{ transform:translate3d(420%,0,0); } }
+
+/* ---------- countdown (Starting Soon) ---------- */
+/* core/prism-countdown.js adds .cd-tick to a digit the moment it changes,
+   sets --cd-progress (0..1) on the container, flags the last ten seconds
+   with .cd-final, and adds .done at zero. */
+.js-cd-min,.js-cd-sec,.js-cd{ display:inline-block; will-change:transform; }
+.js-cd-wrap{ display:inline-flex; align-items:center; gap:16px; }
+.cd-tick{ animation:cd-tick .42s cubic-bezier(.34,1.56,.64,1); }
+@keyframes cd-tick{ 0%{ transform:translate3d(0,-26%,0) scale(.92); opacity:.35; }
+                    60%{ transform:translate3d(0,2%,0) scale(1.04); opacity:1; }
+                    100%{ transform:translate3d(0,0,0) scale(1); } }
+/* progress ring: one conic-gradient driven straight off --cd-progress */
+.cd-ring{ position:relative; width:132px; height:132px; border-radius:50%; flex:none;
+  background:conic-gradient(var(--mint) calc(var(--cd-progress,0) * 360deg), rgba(255,255,255,.14) 0);
+  display:grid; place-items:center; box-shadow:0 4px 18px rgba(10,4,24,.35); }
+.cd-ring::after{ content:""; position:absolute; inset:12px; border-radius:50%; background:var(--bg); }
+.cd-ring .cd-ring-label{ position:relative; z-index:1; font-family:var(--display); font-weight:800;
+  font-size:26px; color:var(--soft); display:block; }
+.cd-ring .cd-ring-label svg{ display:block; fill:currentColor; opacity:.85; }
+.js-cd-live{ background:var(--mint); color:var(--bg); }
+[data-prism-countdown].cd-final .clock .n{ border-color:var(--pink); }
+[data-prism-countdown].cd-final .cd-ring{ background:conic-gradient(var(--pink) calc(var(--cd-progress,0) * 360deg), rgba(255,255,255,.14) 0); }
+/* at zero: the clock turns mint and the live sticker takes over */
+[data-prism-countdown] .js-cd-live{ display:none; }
+[data-prism-countdown].done .js-cd-live{ display:inline-flex; animation:pop .6s cubic-bezier(.34,1.56,.64,1) both; }
+[data-prism-countdown].done .js-cd-wrap{ display:none; }
 
 /* ---------- entrances (once) ---------- */
 .pop{ opacity:0; animation:pop .6s cubic-bezier(.34,1.56,.64,1) forwards; }
 .pop.d1{ animation-delay:.12s; } .pop.d2{ animation-delay:.24s; } .pop.d3{ animation-delay:.36s; } .pop.d4{ animation-delay:.48s; } .pop.d5{ animation-delay:.6s; }
 @keyframes pop{ from{ opacity:0; transform:rotate(var(--r,0deg)) scale(.85); } to{ opacity:1; transform:rotate(var(--r,0deg)) scale(1); } }
 
+/* ---------- scene-to-scene transition ---------- */
+/* Plays once when the scene loads, so an OBS cut into a PRISM scene arrives
+   on a branded wipe instead of a hard pop. CSS only, no markup needed. */
+/* Scenes that sit ON TOP of live content (the in-game overlay, the webcam
+   frame, the chat column) opt out with .no-wipe: covering gameplay for a
+   second on every browser-source reload is worse than a hard cut. */
+.stage.no-wipe::before{ display:none; }
+.stage::before{
+  content:""; position:absolute; inset:0; z-index:30; pointer-events:none;
+  background:linear-gradient(100deg,var(--lilac),var(--pink) 32%,var(--peach) 58%,var(--mint));
+  transform:translate3d(0,0,0); will-change:transform;
+  animation:scene-wipe 1.05s cubic-bezier(.76,0,.24,1) forwards; }
+@keyframes scene-wipe{
+  0%   { transform:translate3d(0,0,0); }
+  100% { transform:translate3d(103%,0,0); }
+}
+
+/* ---------- grain + bloom ---------- */
+/* One static overlay: fine grain so flat pastel areas don't band under
+   stream compression, plus a soft bloom wash. Static on purpose, an
+   animated grain would repaint the whole frame every tick. */
+.stage::after{
+  content:""; position:absolute; inset:0; z-index:9; pointer-events:none;
+  opacity:.5; mix-blend-mode:overlay;
+  background-image:
+    radial-gradient(760px 520px at 26% 24%, rgba(255,255,255,.22), transparent 70%),
+    radial-gradient(680px 480px at 78% 72%, rgba(255,255,255,.16), transparent 72%),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='160' height='160' filter='url(%23n)' opacity='0.5'/></svg>");
+  background-size:auto, auto, 160px 160px;
+}
+
+/* ---------- hi-dpi ---------- */
+/* Set the OBS Browser Source to 3840x2160 and scale it to 1920x1080 on the
+   canvas: the layout below renders at 2x and OBS downsamples it, so type,
+   borders and the offset shadows land noticeably sharper than rendering at
+   1080p directly. At 1920 wide nothing changes. */
+/* Gated at the full 4K width on purpose: a 2560-wide desktop browser window
+   would otherwise trip this and render the preview at 2x. */
+@media (min-width:3840px){
+  html,body{ width:3840px; height:2160px; }
+  .stage{ transform:scale(2); transform-origin:0 0; }
+}
+
 @media (prefers-reduced-motion: reduce){
-  .blob{ animation:none; }
+  .blob,.paw,.avatar,.sticker::after,.tag::after,.goal .fill::after{ animation:none; }
   .pop{ animation:none; opacity:1; }
+  .cd-tick{ animation:none; }
+  .stage::before{ animation:none; display:none; }
 }

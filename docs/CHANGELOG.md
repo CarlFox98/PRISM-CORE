@@ -3,6 +3,61 @@
 All notable changes to PRISM. Loosely follows [Keep a Changelog](https://keepachangelog.com)
 and [Semantic Versioning](https://semver.org).
 
+## [2.7.0] - 2026-11-04
+
+Soft Holo overhaul: layered ambient motion, sharper assets, and a dead API
+that had been failing silently since DecAPI retired the endpoint.
+
+### Fixed
+- **The "newest in the pack" card never appeared.** DecAPI's
+  `/twitch/followers` endpoint is gone: it answers **410**, so the engine threw
+  a console error on every 60-second refresh and `.js-latest-wrap` stayed
+  `hidden` forever. That silently broke the newest-follower card on
+  **Be Right Back, In-game and Stream Ending in all three 2.0 sets** plus the
+  1.x scenes. The name now comes from `prism-followers.json`, which
+  `tools/refresh-followers.bat` already writes from the Twitch Helix API,
+  newest first. Verified live: the card shows again and the scenes make zero
+  failed requests.
+- The engine no longer requests the dead endpoint at all, and skips the
+  lookup entirely on scenes with no `.js-latest` hook.
+
+### Added
+- **Layered ambient motion in Soft Holo.** Three blobs now drift at three
+  different distances and speeds, so they read as three depths rather than one
+  moving mass. The paws breathe on five staggered phases, the avatar bobs, a
+  slow sheen crosses the stickers and tags, and a glint travels the filled part
+  of the goal bar. Everything animates transform/opacity only.
+- **Countdown polish on Starting Soon.** A conic progress ring driven by a new
+  `--cd-progress` custom property, digits that pop only when they actually
+  change, a `.cd-final` emphasis for the last ten seconds, and a "we're live!"
+  sticker that replaces the clock at zero.
+- **Scene-to-scene transition.** A branded iridescent wipe plays once on load,
+  so an OBS cut into a PRISM scene arrives on a sweep instead of a hard pop.
+  CSS only. Scenes that sit on top of live content (in-game, chat, webcam
+  frame) opt out with `.no-wipe`.
+- **Film grain and bloom.** One static overlay layer: fine grain so flat pastel
+  areas don't band under stream compression, plus a soft light wash. Static on
+  purpose; animated grain would repaint the whole frame every tick.
+- **Hi-dpi rendering.** Set a Soft Holo browser source to 3840x2160 and scale
+  it to 1920x1080 on the canvas: the layout renders at 2x and OBS downsamples,
+  so type, borders and the offset shadows land noticeably sharper. At 1920 wide
+  nothing changes.
+
+### Changed
+- **The avatar is no longer upscaled.** Twitch serves the portrait at several
+  sizes and DecAPI hands back the 300x300 one, which every set draws larger
+  than life size. The engine now rewrites the URL to the 600x600 variant (with
+  a fallback to the original if it ever 404s), so a 323px avatar downsamples
+  from 600 instead of stretching from 300.
+- Soft Holo's richer paw art: a drop shadow lifts each paw off the background
+  and a gradient mask fades the pads, so they read as lit rather than as flat
+  cut-outs. Stickers, tags, chips and cards gained a second, softer ambient
+  shadow under the hard offset one.
+- Every continuously animated element in Soft Holo is GPU-promoted. The blobs
+  carry `filter: blur(120px)` at 900px square; without promotion the browser
+  re-rasterizes that surface on each frame of the drift, which is the cost that
+  shows up once OBS is also encoding.
+
 ## [2.6.0] - 2026-10-27
 
 Haunt refinement: smoother motion and room for the fifth social.

@@ -22,19 +22,38 @@
   function pad(n){ return (n < 10 ? '0' : '') + n; }
   function each(sel, fn){ Array.prototype.forEach.call(document.querySelectorAll(sel), fn); }
 
-  var endAt = 0, tick = null;
+  var endAt = 0, tick = null, total = 0;
+
+  /* Set a digit's text and, when it actually changed, flag it for one frame so
+     a set can animate the change (Soft Holo pops the seconds). Writing the
+     same string every 250ms would otherwise retrigger the animation forever. */
+  function setDigit(el, text){
+    if(el.textContent === text) return;
+    el.textContent = text;
+    el.classList.remove('cd-tick');
+    void el.offsetWidth;            /* restart the CSS animation */
+    el.classList.add('cd-tick');
+  }
+
   function paint(){
     var left = Math.max(0, Math.round((endAt - Date.now()) / 1000));
     var m = Math.floor(left / 60), s = left % 60;
-    each('[data-prism-countdown] .js-cd-min', function(el){ el.textContent = pad(m); });
-    each('[data-prism-countdown] .js-cd-sec', function(el){ el.textContent = pad(s); });
-    each('[data-prism-countdown] .js-cd', function(el){ el.textContent = pad(m) + ':' + pad(s); });
-    each('[data-prism-countdown]', function(el){ el.classList.toggle('done', left === 0); });
+    each('[data-prism-countdown] .js-cd-min', function(el){ setDigit(el, pad(m)); });
+    each('[data-prism-countdown] .js-cd-sec', function(el){ setDigit(el, pad(s)); });
+    each('[data-prism-countdown] .js-cd', function(el){ setDigit(el, pad(m) + ':' + pad(s)); });
+    each('[data-prism-countdown]', function(el){
+      el.classList.toggle('done', left === 0);
+      /* 0..1 elapsed, for a progress ring or bar: style with var(--cd-progress) */
+      el.style.setProperty('--cd-progress', total ? (1 - left / total).toFixed(4) : '0');
+      /* last ten seconds, for a final-stretch emphasis */
+      el.classList.toggle('cd-final', left > 0 && left <= 10);
+    });
     if(left === 0 && tick){ clearInterval(tick); tick = null; }
   }
   function start(mins){
     if(tick) clearInterval(tick);
     /* wall-clock based, so a throttled background tab can't drift */
+    total = mins * 60;
     endAt = Date.now() + mins * 60000;
     paint(); tick = setInterval(paint, 250);
   }

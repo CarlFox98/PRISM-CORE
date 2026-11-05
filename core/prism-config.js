@@ -23,7 +23,7 @@ window.PRISM_CONFIG = {
   displayName: "NeoTheFox98",
   goal: 100,
   goalStep: 25,
-  avatarFallback: "https://static-cdn.jtvnw.net/jtv_user_pictures/f8059656-f846-4bfa-9cd5-e70afba5692e-profile_image-300x300.png",
+  avatarFallback: "https://static-cdn.jtvnw.net/jtv_user_pictures/f8059656-f846-4bfa-9cd5-e70afba5692e-profile_image-600x600.png",
   spotifyClientId: "a8793e9128944860af2dbe769651d44c",
   // "svg" = inline brand icons, no network (default). "favicon" = the old
   // Google favicon images. Add a custom brand by giving a social its own
@@ -33,6 +33,7 @@ window.PRISM_CONFIG = {
     { icon: "x.com",              name: "X",        alt: "X",     label: "@NeoTheFox98",  url: "https://x.com/NeoTheFox98" },
     { icon: "youtube.com",        name: "YouTube",  alt: "YT",    label: "/NeoTheFox-98", url: "https://www.youtube.com/@NeoTheFox-98" },
     { icon: "telegram.org",       name: "Telegram", alt: "TG",    label: "@NeoTheFox98",  url: "https://t.me/NeoTheFox98" },
-    { icon: "steamcommunity.com", name: "Steam",    alt: "Steam", label: "/NeoTheFox98",  url: "https://steamcommunity.com/id/NeoTheFox98" }
+    { icon: "steamcommunity.com", name: "Steam",    alt: "Steam", label: "/NeoTheFox98",  url: "https://steamcommunity.com/id/NeoTheFox98" },
+    { icon: "discord.com",        name: "Discord",  alt: "DC",    label: "discord.gg/y4884x4U7D", url: "https://discord.gg/y4884x4U7D" }
   ]
 };
