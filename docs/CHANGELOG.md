@@ -3,6 +3,32 @@
 All notable changes to PRISM. Loosely follows [Keep a Changelog](https://keepachangelog.com)
 and [Semantic Versioning](https://semver.org).
 
+## [2.7.1] - 2026-11-04
+
+### Fixed
+- **The YouTube link in every overlay was a 404.** `prism-config.js` carried
+  the handle as `NeoTheFox-98`, with the hyphen. The real handle has none:
+  `youtube.com/@NeoTheFox98` resolves (and is the canonical URL YouTube itself
+  reports for channel `UCIJQfv1gmlQrdtmIyq170_g`), while
+  `youtube.com/@NeoTheFox-98` answers **404**. Both the `url` and the
+  displayed `label` are corrected, so the socials ticker on every scene in
+  every set now points somewhere real. Verified both handles live before
+  changing anything.
+- Same handle corrected in `panels/prism-schedule.html` (the Twitch panel's
+  YouTube pill linked to the dead URL) and in the offline-screen sources under
+  `branding/2.0/` and `branding/2.1/`, where it showed as display text. The
+  copy in `branding/2.1/_to_delete/` is left as-is, being on its way out.
+
+### Added
+- `tools/fetch-live-branding.bat` — snapshots the channel art that is live
+  right now (Twitch avatar, banner, offline screen and all six panels;
+  YouTube avatar and banner) into `branding/_live-snapshot-<date>/`, so the
+  repo's branding sources can be diffed against what viewers actually see.
+  Read-only against both services.
+- `tools/push-only.bat` — pushes an existing commit without staging anything,
+  for when the working tree holds unrelated work in progress that
+  `commit-and-push.bat`'s `git add -A` would otherwise sweep up.
+
 ## [2.7.0] - 2026-11-04
 
 Soft Holo overhaul: layered ambient motion, sharper assets, and a dead API
