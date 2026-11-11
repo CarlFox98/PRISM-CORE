@@ -28,7 +28,8 @@ scenes/    the 1.x holo scenes             panels/   standalone Twitch info pane
 widgets/   now-playing + shoutout overlays data/     follower list, secrets example
 fonts/     vendored woff2 + aggregator     tools/    .bat/.sh launchers
 scripts/   python/node tooling             docs/     README, CHANGELOG, LICENSE
-branding/  banners
+branding/  banners                     blender/  Kindling's fox + stinger, built by script
+stingers/  OBS stinger transitions (video)
 ```
 
 > The shoutout **service** (the Python half) now lives in
@@ -106,6 +107,47 @@ Manager and GitHub Pages), but they still follow the set: each set ships
 `/overlays/active/` and re-read every minute. The holo set's copies are empty,
 so the widgets show their built-in look there. After changing the now-playing
 widget, run `tools\deploy-to-pages.bat` and push the `streaming` repo.
+
+### Kindling's Blender assets
+
+Two things in Kindling are rendered in Blender rather than drawn in CSS. Both are
+built from scratch by a script, so there is nothing to open first and they can be
+re-rendered after any tweak:
+
+- **The paper fox** (`blender/kindling_fox.py`): a model built from card stock
+  (each cut piece has thickness, the pieces are layered so they shadow each
+  other, the ears are folded) and animated stop-motion at 8 fps: tail swishes,
+  a blink, an ear flick, breathing. Three lightings, picked by the scene's sky:
+  golden-hour sun (`fox-sit.webp`), a campfire at night (`fox-sit-night.webp`,
+  wallpaper at night) and curled up by the embers (`fox-sleep.webp`, Stream
+  Ending). `scripts/kindling-sprites.py` packs the frames into those sprite
+  sheets, which `kindling-scene.js` steps through with transform-only CSS. If a
+  sheet ever fails to load, the flat SVG fox stands in.
+- **The stinger** (`blender/kindling_stinger.py`): three sheets of hand-cut card
+  slide in, hold with a cut-paper maple leaf, and peel away front first, with a
+  flurry of paper leaves on their edges and real shadows on the scene below. The
+  sound is synthesized paper (`scripts/kindling-stinger-audio.py`), and
+  `scripts/kindling-stinger.sh` encodes both into `stingers/kindling.webm`.
+
+```
+blender --background --factory-startup --python blender/kindling_fox.py -- all
+python scripts/kindling-sprites.py
+blender --background --factory-startup --python blender/kindling_stinger.py
+python scripts/kindling-stinger-audio.py && bash scripts/kindling-stinger.sh
+```
+
+Blender lives at `C:\Program Files\Blender Foundation\Blender 5.2\blender.exe`
+on the streaming PC; Cycles renders on the RX 7900 XTX through HIP. The fox
+takes about a minute and a half for all three lightings, the stinger about half
+an hour (motion blur on 170 pieces of paper). The `.blend` files are saved
+beside the scripts for hand-tweaking; `blender/out/` (the raw frames) is not
+committed.
+
+**Adding the stinger in OBS:** Scene Transitions → **+** → **Stinger**, Video
+File `stingers\kindling.webm`, Transition Point Type **Time**, Transition Point
+**600 ms**, and Audio Monitoring as you like (the sound is quiet paper, about
+-20 LUFS). It is a transition, not a scene set: it does not change with the
+dashboard's set switch, so pick it (or another) in OBS's transition list.
 
 ## Chat
 

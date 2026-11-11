@@ -13,7 +13,9 @@
 //      (x 40-740, y 240-1040) or the Spotify slot (x 700-1220, y 925+), even
 //      with a very long newest-follower name, and long names fit their cards
 //   5. the wallpaper's sky change (KINDLING.rebuild) replaces the scenery
-//      instead of stacking a second copy
+//      instead of stacking a second copy, fox included
+//   6. the Blender-rendered fox is the right sprite for the sky, loads, and
+//      plays (the SVG fox is only a fallback for a missing sheet)
 //
 //   npm i -D playwright && npx playwright install chromium
 //   node scripts/test-kindling.mjs
@@ -121,6 +123,22 @@ for (const scene of SCENES) {
   const moving = await page.evaluate(FILTERED_MOTION);
   ok(!moving.length, 'nothing animates inside a filtered element' + (moving.length ? ': ' + moving.join('; ') : ''));
 
+  // the Blender fox: the right sprite sheet for the sky, loaded (not the SVG
+  // fallback) and stepping through its frames
+  const WANT_FOX = { 'starting-soon': 'fox-sit.webp', 'stream-ending': 'fox-sleep.webp', 'wallpaper': null, 'chat-preview': 'fox-sit.webp' };
+  if (scene in WANT_FOX) {
+    const fox = await page.evaluate(() => {
+      const f = document.querySelector('.k-fox'); if (!f) return null;
+      const img = f.querySelector('img');
+      return { src: img ? img.currentSrc.split('/').pop() : null, ok: !!(img && img.complete && img.naturalWidth),
+               flat: f.classList.contains('flat'),
+               running: document.getAnimations().filter(a => f.contains(a.effect.target) && a.playState === 'running').length };
+    });
+    const want = WANT_FOX[scene] || ((await page.evaluate(() => document.querySelector('.stage').dataset.sky)) === 'night' ? 'fox-sit-night.webp' : 'fox-sit.webp');
+    ok(fox && fox.src === want && fox.ok && !fox.flat, `the paper fox is the rendered sprite ${want}` + (fox ? ` (got ${fox.src}${fox.flat ? ', flat fallback' : ''})` : ' (no fox)'));
+    ok(fox && fox.running === 2, 'and it plays (columns and rows both stepping)');
+  }
+
   if (STANDBY.has(scene)) {
     await page.evaluate(n => {
       document.querySelectorAll('.js-latest').forEach(e => { e.textContent = n; });
@@ -160,6 +178,8 @@ console.log('\nwallpaper.html sky change');
   ok(rebuilt === true, 'KINDLING.rebuild() rebuilds');
   ok(after.hills === before && before === 5, `the old ridges are removed (${before} -> ${after.hills})`);
   ok(after.moon === 1 && after.sun === 0, 'the night sky replaced the day one');
+  const nightFox = await page.evaluate(() => [...document.querySelectorAll('.k-fox img')].map(i => i.currentSrc.split('/').pop()));
+  ok(nightFox.length === 1 && nightFox[0] === 'fox-sit-night.webp', 'and the fox swapped to its firelit sprite (' + nightFox.join(', ') + ')');
   ok(new Set(after.ids).size === after.ids.length, 'no duplicate ids after the crossfade');
   ok(!errors.length, 'no page errors');
   await page.close();

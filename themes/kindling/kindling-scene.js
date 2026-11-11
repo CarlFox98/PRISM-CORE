@@ -359,15 +359,33 @@
     '<polygon class="cream" points="14,76 20,84 34,86 26,76"/>' +
     '<polygon class="sock" points="12,74 17,72 16,78"/>' +
     '<polygon class="sock" points="26,66 36,68 26,69"/>';
+  /* The fox is a paper model built and rendered in Blender
+     (blender/kindling_fox.py) and shipped as a stop-motion sprite sheet
+     (scripts/kindling-sprites.py). `box` is the rendered frame in the same
+     units as the SVG cut shapes above, `ground` the paw line in them. Keep in
+     step with those two scripts. If a sheet fails to load, the flat SVG fox
+     takes its place, so a missing file never leaves the ridge empty. */
+  var FOX_SPRITES = {
+    sit:   { src:'fox-sit.webp',   cols:8, rows:6, fps:8, x0:-10, y0:-14, w:170, h:196, ground:172, mid:75 },
+    /* the same model lit by a campfire on its right, for night skies */
+    night: { src:'fox-sit-night.webp', cols:8, rows:6, fps:8, x0:-10, y0:-14, w:170, h:196, ground:172, mid:75 },
+    sleep: { src:'fox-sleep.webp', cols:6, rows:4, fps:8, x0:-8,  y0:-10, w:176, h:122, ground:104, mid:80 }
+  };
   function fox(kind){
     var fx0 = knob('--fox-x', 1330), fs = knob('--fox-scale', 1), fl = knob('--fox-layer', 3), flip = knob('--fox-flip', 0) ? -1 : 1;
-    var sleep = kind === 'sleep', vw = sleep ? 160 : 150, vh = sleep ? 104 : 174;
-    var w = vw * 1.25 * fs, hh = vh * 1.25 * fs;
-    var y = onRidge(fl, fx0);
+    var sleep = kind === 'sleep', S = FOX_SPRITES[sleep ? 'sleep' : SKY === 'night' ? 'night' : 'sit'], u = 1.25 * fs;
+    var groundY = onRidge(fl, fx0) + 4 * fs;
     var f = div('k-fox' + (sleep ? ' sleep' : ''));
-    f.innerHTML = '<svg viewBox="0 0 ' + vw + ' ' + vh + '" aria-hidden="true"><g class="body"' + (flip < 0 ? ' transform="translate(' + vw + ',0) scale(-1,1)"' : '') + '>'
-      + (sleep ? FOX_SLEEP : FOX_SIT) + '</g></svg>';
-    f.style.cssText = 'left:' + (fx0 - w / 2).toFixed(0) + 'px;top:' + (y - hh + 6 * fs).toFixed(0) + 'px;width:' + w.toFixed(0) + 'px;height:' + hh.toFixed(0) + 'px;z-index:' + (15 + fl * 10);
+    f.style.cssText = 'left:' + (fx0 + (S.x0 - S.mid) * u).toFixed(1) + 'px;top:' + (groundY - (S.ground - S.y0) * u).toFixed(1) + 'px;'
+      + 'width:' + (S.w * u).toFixed(1) + 'px;height:' + (S.h * u).toFixed(1) + 'px;z-index:' + (15 + fl * 10) + ';'
+      + '--cols:' + S.cols + ';--rows:' + S.rows + ';--fps:' + S.fps + ';--frames:' + (S.cols * S.rows)
+      + (flip < 0 ? ';transform:scaleX(-1)' : '');
+    f.innerHTML = '<div class="k-spr"><div class="k-rows"><img alt="" src="' + S.src + '"></div></div>';
+    f.querySelector('img').addEventListener('error', function(){
+      var vw = sleep ? 160 : 150, vh = sleep ? 104 : 174;
+      f.innerHTML = '<svg viewBox="' + (S.x0) + ' ' + (S.y0) + ' ' + S.w + ' ' + S.h + '" aria-hidden="true"><g class="body">' + (sleep ? FOX_SLEEP : FOX_SIT) + '</g></svg>';
+      f.classList.add('flat');
+    });
     return f;
   }
   if(has('fox')) fox('sit');

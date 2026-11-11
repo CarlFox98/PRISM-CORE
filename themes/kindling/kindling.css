@@ -83,7 +83,22 @@ button{ font:inherit; color:inherit; }
 .stage > .k-birch{ filter:drop-shadow(2px 0 3px var(--shadow)); }
 .stage > .k-pine{ filter:drop-shadow(0 -2px 4px var(--shadow)); }
 
-.stage > .k-fox{ pointer-events:none; filter:drop-shadow(0 -3px 5px var(--shadow-near)); }
+/* The fox is a Blender-rendered paper model on a sprite sheet: its shadows,
+   including the contact shadow under the paws, are in the render, so no
+   filter here (and none may be added: the sheet animates inside this box).
+   Stop-motion at 8 fps: the image steps through the columns, its wrapper
+   through the rows, both transform-only with steps(). */
+.stage > .k-fox{ pointer-events:none; }
+.k-spr{ position:absolute; inset:0; overflow:hidden; }
+.k-rows{ position:absolute; left:0; top:0; width:calc(var(--cols) * 100%); height:calc(var(--rows) * 100%);
+  animation:k-rows calc(var(--frames) / var(--fps) * 1s) steps(var(--rows)) infinite; will-change:transform; }
+.k-rows img{ display:block; width:100%; height:100%;
+  animation:k-cols calc(var(--cols) / var(--fps) * 1s) steps(var(--cols)) infinite; will-change:transform; }
+@keyframes k-rows{ to{ transform:translateY(-100%); } }
+@keyframes k-cols{ to{ transform:translateX(-100%); } }
+@media (prefers-reduced-motion: reduce){ .k-rows, .k-rows img{ animation:none; } }
+/* fallback when the sheet can't load: the flat SVG cut-out, with a CSS shadow */
+.stage > .k-fox.flat{ filter:drop-shadow(0 -3px 5px var(--shadow-near)); }
 .k-fox svg{ display:block; width:100%; height:100%; overflow:visible; }
 .k-fox .rust{ fill:#C45A2B; } .k-fox .cream{ fill:#F3E7CF; } .k-fox .sock{ fill:#2B211C; }
 .k-fox .tail{ fill:#B24E24; }

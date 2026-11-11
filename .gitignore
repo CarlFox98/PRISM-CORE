@@ -43,3 +43,8 @@ Claude outputs/
 # (in %LOCALAPPDATA%\ms-playwright). package.json and the lockfile ARE tracked so
 # the test setup is reproducible; only the installed tree is ignored.
 node_modules/
+
+# Blender render frames (re-made by blender/*.py; the packed sprites and the
+# encoded stinger are what ship)
+blender/out/
+*.blend1

@@ -3,6 +3,45 @@
 All notable changes to PRISM. Loosely follows [Keep a Changelog](https://keepachangelog.com)
 and [Semantic Versioning](https://semver.org).
 
+## [2.9.0] - 2026-11-11
+
+Kindling, made in Blender: a real paper fox and a paper stinger transition.
+
+### Added
+- **The fox is a paper model now**, built and rendered in Blender
+  (`blender/kindling_fox.py`) from the same cut shapes as before, so it is
+  still the Kindling fox, but every piece is card stock with thickness,
+  layered so the head shadows the body and the body the legs, with folded ears,
+  a paper-fibre bump and a contact shadow under the paws. Its tail now wraps
+  round in front of the paws, cream tip forward.
+  - **It moves, stop-motion at 8 fps:** two tail swishes, a slow head tilt,
+    breathing, a blink and an ear flick in a 6-second loop; asleep, a slow
+    breath and an ear twitch.
+  - **It is lit for the scene it is in:** low golden-hour sun from the left
+    (Starting Soon, chat preview, wallpaper by day); the campfire on its right
+    with a cool moon rim at night (wallpaper), the firelight flickering frame
+    to frame; curled up with the embers on its left (Stream Ending). The
+    wallpaper swaps fox lighting along with its sky.
+  - Shipped as WebP sprite sheets (`fox-sit.webp`, `fox-sit-night.webp`,
+    `fox-sleep.webp`, 0.9 MB together) packed by `scripts/kindling-sprites.py`
+    and stepped with two transform-only `steps()` animations, so playing them
+    never repaints. If a sheet fails to load the flat SVG fox stands in.
+- **A stinger transition**, `stingers/kindling.webm` (1.2 s, 60 fps, VP9 with
+  alpha): three sheets of hand-cut card (ochre, rust, plum) slide in one after
+  another and settle, the plum sheet holding with a cut-paper maple leaf over
+  the cut point (600 ms), then they peel away front first to reveal the new
+  scene, with a flurry of paper leaves on their edges and real shadows thrown
+  onto the scene underneath. The sound is synthesized paper
+  (`scripts/kindling-stinger-audio.py`): sheets sliding in from the right, a
+  soft card tap as they settle, a rustle away to the left; about -20 LUFS. See
+  the README for the OBS settings.
+- `test-kindling.mjs` checks the fox: the right sheet for the sky, loaded, not
+  the fallback, and playing; and that the wallpaper's sky change swaps it.
+
+### Changed
+- Starting Soon's fox moved right a little and down to scale 1, so the tag
+  clears its head and its tail clears the goal card.
+
 ## [2.8.1] - 2026-11-11
 
 Kindling refinement and quality pass: every scene and widget stress-rendered
