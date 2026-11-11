@@ -3,6 +3,63 @@
 All notable changes to PRISM. Loosely follows [Keep a Changelog](https://keepachangelog.com)
 and [Semantic Versioning](https://semver.org).
 
+## [2.8.1] - 2026-11-11
+
+Kindling refinement and quality pass: every scene and widget stress-rendered
+with long names, missing data and every state, then fixed.
+
+### Fixed
+- **The countdown's "we're live!" moment was unreadable.** At zero the stamp
+  sat on top of the faded 00:00 tags. The tags now come down and the stamp
+  lands on its own paper card, sized to stop short of the fox (who now looks
+  straight at it).
+- **A long newest-follower name overflowed** the Be Right Back card under the
+  socials column, and was clipped on Stream Ending's tag. Both shrink to fit,
+  and Stream Ending wraps as a last resort instead of clipping. The follower
+  count shrinks too, so a five-digit pack clears its tag.
+- **"Back on Course!" let "Blown Off Course" ghost through** its translucent
+  veil. The overlay is opaque now.
+- **The avatar's alt text leaked** out of the frame whenever the image could
+  not load. Kindling shows an empty paper mat instead.
+- **The wallpaper's sky never changed after it loaded,** so a wallpaper left up
+  from the afternoon stayed golden all night. It re-checks the clock every
+  minute and crossfades to the new sky. The crossfade needed the scenery to cut
+  the same hills whatever the sky (each layer now draws from its own random
+  stream; night's extra stars used to re-cut every ridge, so the two skies
+  ghosted against each other mid-fade).
+- **Geese could pile up** while OBS paused a hidden source (each skein only
+  removed itself when its animation finished). At most one is kept.
+- **Per-frame filter work** the 2.8.0 performance pass missed, all the same
+  rule (anything animating inside an element with a CSS `filter` re-runs the
+  filter every frame):
+  - the countdown's seconds digit flips inside its luggage tag, which carried
+    a drop-shadow. Tags now draw their card, punched hole and shadow as
+    pseudo-elements, with no filter on the tag;
+  - chat slips: an animated emote inside a filtered slip re-ran the slip's
+    shadow on every GIF frame. The slip is a pseudo-element with a plain
+    box-shadow under it;
+  - now-playing: the record spun inside the shadowed tag for as long as music
+    played. The shadow is a pseudo-element now;
+  - the wheel canvas redraws every frame of a spin; its shadow is a round
+    box-shadow instead of a filter.
+- Shoutout raid cards no longer pick up the card's gold glow (Kindling is
+  matte).
+
+### Changed
+- The fox's legs are rust with dark socks below, not two black pillars.
+- Tech Difficulties' lede fits on one line.
+- The webcam frame scales its tape, sprig and name tag down on small sources.
+
+### Added
+- `scripts/test-kindling.mjs` (`npm run test:kindling`, and in CI): renders
+  every Kindling scene and checks for page errors and missing files, animation
+  inside a filtered element, anything invisible under `?still`, content in the
+  chat column or Spotify slot (with a 29-character follower name), long names
+  fitting their cards, and the wallpaper's sky change replacing its scenery.
+  It caught two of the fixes above before they shipped.
+- `test-chat-preview.mjs` accepts a skin that paints the chat card on
+  `.pc-inner::before`.
+
 ## [2.8.0] - 2026-11-11
 
 Kindling, the November set: a fifth scene set, designed end to end by Claude.

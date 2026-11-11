@@ -11,7 +11,7 @@
   --birch-from:70; --birch-to:600; --pines-at:1760; }
 .main{ left:800px; top:100px; width:680px; display:flex; flex-direction:column; gap:22px; align-items:flex-start; }
 .latest{ margin-top:16px; --rot:-1.2deg; display:flex; flex-direction:column; gap:2px; min-width:400px; padding:22px 34px 24px; }
-.latest .who-name{ font-family:var(--display); font-size:52px; font-weight:900; line-height:1.05; color:var(--ink); white-space:nowrap; }
+.latest .who-name{ font-family:var(--display); font-size:52px; font-weight:900; line-height:1.05; color:var(--ink); white-space:nowrap; max-width:600px; overflow:hidden; }
 .latest .washi{ left:-30px; top:-8px; --rot:-24deg; width:110px; }
 .who{ left:1500px; top:66px; width:340px; display:flex; flex-direction:column; align-items:center; gap:14px; }
 .who .frame{ width:300px; height:300px; }
@@ -35,7 +35,7 @@
     <div class="latest paper deckle land d3 js-latest-wrap" hidden><i class="washi green"></i><span class="label">newest in the pack</span><div class="who-name js-latest"></div></div>
   </div>
   <div class="who land d2">
-    <div class="frame"><div class="mat paper deckle round"></div><img class="js-avatar" alt="NeoTheFox98"><i class="washi a"></i><i class="washi b green"></i></div>
+    <div class="frame"><div class="mat paper deckle round"></div><img class="js-avatar" alt=""><i class="washi a"></i><i class="washi b green"></i></div>
     <div class="nametag paper deckle"><span class="plate js-name">NeoTheFox98</span></div>
     <div class="credit">art · Yushy_Norev</div>
   </div>
@@ -52,6 +52,16 @@
     s.style.cssText = 'left:' + p[0] + 'px;top:' + (p[1] + (i % 2 ? 8 : -8)) + 'px;transform:rotate(-112deg) scaleY(.7);--o:' + p[2];
     host.appendChild(s);
   });
+})();
+</script>
+<script>
+/* shrink the newest follower's name until it fits its card (the card would
+   otherwise grow under the socials column) */
+(function(){
+  var el = document.querySelector('.latest .who-name'); if(!el) return;
+  function fit(){ var fs = 52; el.style.fontSize = fs + 'px'; while(el.scrollWidth > el.clientWidth && fs > 26){ fs -= 2; el.style.fontSize = fs + 'px'; } }
+  new MutationObserver(fit).observe(el, { childList:true, characterData:true, subtree:true });
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
 })();
 </script>
 <script src="kindling-scene.js"></script>

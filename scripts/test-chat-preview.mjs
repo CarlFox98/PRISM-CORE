@@ -97,8 +97,12 @@ for (const set of SETS) {
   // background-color OR with gradients (holo does the latter, so
   // backgroundColor reads as transparent), and may shape with a radius OR a
   // clip-path (Signal's notched panel is its documented look, radius 0).
+  // A skin may paint the card on .pc-inner itself or on its ::before (Kindling
+  // draws a torn paper slip there, so an animated emote never sits inside a
+  // filtered element); either counts, whichever actually paints.
   const st = await page.$eval('.pc-inner', n => {
-    const c = getComputedStyle(n);
+    const own = getComputedStyle(n), pre = getComputedStyle(n, '::before');
+    const c = (own.backgroundColor === 'rgba(0, 0, 0, 0)' && own.backgroundImage === 'none' && pre.content !== 'none') ? pre : own;
     return { bg: c.backgroundColor, img: c.backgroundImage,
              radius: c.borderTopLeftRadius, clip: c.clipPath };
   });

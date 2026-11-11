@@ -30,7 +30,7 @@ jobs:
         run: python3 -m py_compile scripts/*.py
 
       - name: Scene sets build (dry run)
-        run: python3 scripts/build-obs-set.py --set prism-signal --out /tmp/sets/prism-signal --dry-run && python3 scripts/build-obs-set.py --set prism-soft --out /tmp/sets/prism-soft --dry-run
+        run: python3 scripts/build-obs-set.py --set prism-signal --out /tmp/sets/prism-signal --dry-run && python3 scripts/build-obs-set.py --set prism-soft --out /tmp/sets/prism-soft --dry-run && python3 scripts/build-obs-set.py --set prism-kindling --out /tmp/sets/prism-kindling --dry-run
 
       - name: Shoutout overlay queue test
         run: node scripts/test-shoutout-overlay.mjs
@@ -50,6 +50,14 @@ jobs:
       # all existed and which had no DOM in common with the overlay.
       - name: Chat preview render test
         run: node scripts/test-chat-preview.mjs
+
+      # Renders every Kindling scene: no errors or missing files, nothing
+      # animating inside a filtered element (a per-frame cost the paper look
+      # invites), nothing invisible when frozen, content clear of OBS's chat
+      # column and Spotify slot with a very long follower name, and the
+      # wallpaper's sky change replacing its scenery rather than stacking it.
+      - name: Kindling scene test
+        run: node scripts/test-kindling.mjs
 
       # The README and CHANGELOG have drifted behind VERSION before. The
       # maintenance service checks this weekly on the streaming PC; doing it

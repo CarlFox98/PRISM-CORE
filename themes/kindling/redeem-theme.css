@@ -85,7 +85,7 @@ html,body{ font-family:'Nunito','Segoe UI',sans-serif; }
 .ov-wheel .card-inner{ padding:36px 48px 40px; }
 .ov-wheel .title{ font-size:60px; }
 .ov-wheel .card.risky .eyebrow{ background:var(--cran); color:var(--paper); }
-.ov-wheel canvas{ filter:drop-shadow(0 12px 14px rgba(30,12,14,.45)); }
+.ov-wheel canvas{ filter:none; border-radius:50%; box-shadow:0 12px 18px rgba(30,12,14,.42); }   /* not a filter: the canvas redraws every frame of the spin */
 .ov-wheel .hub{ width:96px; height:96px; border:0; animation:none; background:#F3E7CF;
   box-shadow:0 0 0 6px #2B211C, 0 0 0 9px #C99A68, 0 6px 10px rgba(30,12,14,.4); }
 .ov-wheel .card.risky .hub{ background:#F0D9CF; box-shadow:0 0 0 6px #8E2C3A, 0 0 0 9px #C99A68, 0 6px 10px rgba(30,12,14,.4); }

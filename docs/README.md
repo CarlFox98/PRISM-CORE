@@ -288,7 +288,15 @@ cleanly without it, so they are optional:
 npm install                        # playwright, the only dev dependency
 npx playwright install chromium
 npm test                           # both suites: config integrity + 33 chat checks
+npm run test:kindling              # renders every Kindling scene (see below)
 ```
+
+`test-kindling.mjs` builds the Kindling set and renders each scene: no errors or
+missing files, nothing animating inside an element with a CSS filter (that
+re-runs the filter every frame), nothing left invisible when frozen with
+`?still`, content kept out of OBS's chat column and Spotify slot even with a
+very long follower name, and the wallpaper's sky change replacing its scenery
+rather than stacking a second copy.
 
 `test-socials.mjs` greps the chat sources for guards that each cover a defect
 that actually shipped; `test-chat-overlay.mjs` checks those guards still *work*.

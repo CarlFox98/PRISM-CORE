@@ -27,17 +27,18 @@
 .icon-check{ font-family:var(--display); font-style:italic; font-size:24px; font-weight:600; color:var(--ink3); min-height:30px; text-transform:lowercase; }
 .icon-check:empty::before{ content:"…"; }
 /* results arrive as ink stamps: spruce for ok, rust for a wobble, cranberry for broken */
-.icon-item.state-ok::before{ background:#E3EBD5; } .icon-item.state-ok svg{ stroke:var(--spruce); } .icon-item.state-ok .icon-check{ color:var(--spruce); font-style:normal; font-weight:900; }
-.icon-item.state-warn::before{ background:#F6DFB8; } .icon-item.state-warn svg{ stroke:var(--rust); } .icon-item.state-warn .icon-check{ color:var(--rust); font-style:normal; font-weight:900; }
-.icon-item.state-error::before{ background:#F0CFC8; } .icon-item.state-error svg{ stroke:var(--cran); } .icon-item.state-error .icon-check{ color:var(--cran); font-style:normal; font-weight:900; }
+.icon-item.state-ok{ --tag:#E3EBD5; } .icon-item.state-ok svg{ stroke:var(--spruce); } .icon-item.state-ok .icon-check{ color:var(--spruce); font-style:normal; font-weight:900; }
+.icon-item.state-warn{ --tag:#F6DFB8; } .icon-item.state-warn svg{ stroke:var(--rust); } .icon-item.state-warn .icon-check{ color:var(--rust); font-style:normal; font-weight:900; }
+.icon-item.state-error{ --tag:#F0CFC8; } .icon-item.state-error svg{ stroke:var(--cran); } .icon-item.state-error .icon-check{ color:var(--cran); font-style:normal; font-weight:900; }
 .status{ left:1290px; top:858px; display:flex; align-items:center; gap:14px; padding:12px 28px 12px 14px; font-size:24px; font-weight:800; --rot:-1deg; transform:rotate(var(--rot)); }
 .status .mini{ width:60px; height:60px; border-radius:50%; overflow:hidden; box-shadow:0 0 0 3px var(--paper2); }
-.status .mini img{ width:100%; height:100%; object-fit:cover; display:block; background:var(--paper3); }
+.status .mini img{ width:100%; height:100%; object-fit:cover; display:block; background:var(--paper3); color:transparent; font-size:0; }
 #statusText{ text-transform:lowercase; color:var(--ink); }
 .status-dot{ width:18px; height:18px; border-radius:50%; background:var(--ink3); }
 .status-dot.live{ background:var(--moss); } .status-dot.offline{ background:var(--cran); } .status-dot.error{ background:var(--ember); }
 #backAnnouncement{ inset:0; z-index:300; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:26px;
-  background:rgba(58,42,48,.86); opacity:0; pointer-events:none; transition:opacity .6s; }
+  background:#3A2A30; opacity:0; pointer-events:none; transition:opacity .6s; }
+/* fully opaque: a veil let "Blown Off Course" ghost through behind "Back on Course!" */
 #backAnnouncement.visible{ opacity:1; }
 #backAnnouncement .title{ font-size:190px; }
 #backAnnouncement.visible .title{ animation:k-land .9s cubic-bezier(.2,1.5,.4,1) backwards; }
@@ -50,7 +51,7 @@ html.k-still .icon-item, html.k-still .main .title.land{ animation:none !importa
   <div class="main">
     <div class="kraft cran land">uh oh · a gust of wind</div>
     <div class="title land d1">Blown Off<br>Course</div>
-    <div class="lede land d2">Something tipped over in the den. Setting it right, hang tight by the fire.</div>
+    <div class="lede land d2">Something tipped over in the den. Setting it right, hang tight.</div>
   </div>
   <div class="tiles land d3">
     <div class="twine"></div>
@@ -60,7 +61,7 @@ html.k-still .icon-item, html.k-still .main .title.land{ animation:none !importa
     <div class="ltag icon-item" id="itemAudio"><span class="string"></span><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="18" y="5" width="12" height="22" rx="6"/><path d="M11 22a13 13 0 0 0 26 0M24 35v8M17 43h14"/></svg><span class="icon-label">audio</span><span class="icon-check"></span></div>
     <div class="ltag icon-item" id="itemPower"><span class="string"></span><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6v16"/><path d="M14 12a14 14 0 1 0 20 0"/></svg><span class="icon-label">power</span><span class="icon-check"></span></div>
   </div>
-  <div class="status paper deckle land d4"><span class="mini"><img class="js-avatar" alt="NeoTheFox98"></span><span class="status-dot" id="statusDot"></span><span id="statusText">checking…</span></div>
+  <div class="status paper deckle land d4"><span class="mini"><img class="js-avatar" alt=""></span><span class="status-dot" id="statusDot"></span><span id="statusText">checking…</span></div>
   <div id="backAnnouncement" role="status">
     <div class="kraft fire">the wind died down</div>
     <div class="title">Back on Course!</div>

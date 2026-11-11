@@ -30,6 +30,10 @@
      ?still   freezes everything (so does Windows' "reduce motion")
      ?calm    keeps the drift, drops the geese and the sparks
      ?slots   outlines the zones OBS covers (chat column, Spotify, webcam)
+   window.KINDLING.rebuild() re-cuts the scenery from the stage's current
+   data-sky / data-kindle and crossfades to it (the wallpaper uses it when the
+   sky changes). Each layer draws from its own random stream, so the hills are
+   the same cut whatever the sky and the crossfade lines up.
    Pages without scenery (webcam frame, in-game layer) load this file too,
    for the torn paper edges (.deckle) and the frozen-motion flags.
    ============================================================ */
@@ -93,21 +97,17 @@
 
   var stage = document.querySelector('.stage[data-kindle]');
   if(!stage) return;
-  var want = (stage.getAttribute('data-kindle') || '').split(/\s+/);
+  var want = [], seed = 11, cs = null;
   function has(k){ return want.indexOf(k) >= 0; }
-
-  var seed = parseInt(stage.getAttribute('data-seed') || '11', 10) || 11;
   function rnd(){ seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
   function r(a, b){ return a + rnd() * (b - a); }
   function pick(a){ return a[(rnd() * a.length) | 0]; }
   var W = 1920, H = 1080, NS = 'http://www.w3.org/2000/svg';
-  var cs = getComputedStyle(stage);
   function knob(n, d){ var v = parseFloat(cs.getPropertyValue(n)); return isNaN(v) ? d : v; }
 
-  var SKY = stage.getAttribute('data-sky') || 'golden';
   /* Sky bands top to bottom, then the five ridges far to near. Flat colours
      only: depth comes from the cut edges and the shadow each layer casts. */
-  var PALETTE = {
+  var PALETTES = {
     golden: { sky:['#4E3150','#6B3D5B','#904C67','#B8626C','#DA8273','#F0A67D'],
               hills:['#A9677A','#83566A','#C2843F','#3E4B3B','#262920'], cloud:'#E59C86', pines:['#6E4E62','#2E3F35'] },
     dusk:   { sky:['#2A2242','#3E2C55','#5C3960','#814869','#A85D6D','#CB7C74'],
@@ -116,8 +116,24 @@
               hills:['#3A3858','#2E3049','#4A3A33','#1B2329','#101418'], cloud:'#2E3557', pines:['#262A42','#141B20'] },
     storm:  { sky:['#2A2734','#363140','#433B4B','#524656','#625360','#73626A'],
               hills:['#665763','#504A57','#7A5A3A','#2C3633','#1C2220'], cloud:'#5A4E5E', pines:['#433E4A','#1F2A27'] }
-  }[SKY] || null;
-  if(!PALETTE) return;
+  };
+
+  /* The scenery is built by build(), so it can be built again: the wallpaper
+     re-picks its sky as the day goes on and crossfades to the new one.
+     `built` holds the nodes the last build put on the stage. */
+  var built = [], builds = 0;
+  function build(fade){
+  builds++;
+  want = (stage.getAttribute('data-kindle') || '').split(/\s+/);
+  var base = parseInt(stage.getAttribute('data-seed') || '11', 10) || 11;
+  /* every layer draws from its own stream, so turning one layer on (night's
+     stars) never re-cuts the hills: a crossfade between skies lines up */
+  function reseed(k){ seed = (base * 7919 + k * 104729) % 2147483647 || 1; }
+  reseed(0);
+  cs = getComputedStyle(stage);
+  var SKY = stage.getAttribute('data-sky') || 'golden';
+  var PALETTE = PALETTES[SKY];
+  if(!PALETTE) return false;
   stage.style.setProperty('--cloud', PALETTE.cloud);
 
   var frag = document.createDocumentFragment();
@@ -165,6 +181,7 @@
     sheet('k-band', cutLine(by, 10 + b * 3, r(1.2, 2.4)), PALETTE.sky[b], 1);
   }
 
+  reseed(1);
   /* ---- stars (night) ---- */
   if(has('stars')){
     var st = '';
@@ -177,6 +194,7 @@
     div('k-stars', st);
   }
 
+  reseed(2);
   /* ---- sun: three discs of paper stacked, the low November sun ---- */
   if(has('sun')){
     var sxs = knob('--sun-x', 1150), sys = knob('--sun-y', 640), ss = knob('--sun-size', 420);
@@ -188,6 +206,7 @@
     for(var k = 0; k < 14; k++) rr += '<polygon points="0,-0.52 0.035,-0.94 -0.035,-0.94" transform="rotate(' + (k * 360 / 14) + ')"/>';
     rays.innerHTML = '<svg viewBox="-1 -1 2 2" aria-hidden="true">' + rr + '</svg>';
   }
+  reseed(3);
   /* ---- moon: a disc with three punched craters ---- */
   if(has('moon')){
     var mx = knob('--moon-x', 1500), my = knob('--moon-y', 260), ms = knob('--moon-size', 220);
@@ -195,6 +214,7 @@
     moon.style.cssText = 'left:' + (mx - ms / 2) + 'px;top:' + (my - ms / 2) + 'px;width:' + ms + 'px;height:' + ms + 'px';
   }
 
+  reseed(4);
   /* ---- clouds: a few bumps of paper, flat-bottomed ---- */
   if(has('clouds')){
     for(var c = 0; c < 3; c++){
@@ -205,7 +225,7 @@
         var bx = cw * (0.14 + j / (n - 1) * 0.72), mid = Math.max(0, 1 - Math.abs(j / (n - 1) - 0.5) * 1.8), br = ch * (0.24 + mid * 0.66) * r(0.9, 1.08);
         bumps += '<circle cx="' + bx.toFixed(1) + '" cy="' + (ch - br * 0.3).toFixed(1) + '" r="' + br.toFixed(1) + '"/>';
       }
-      var cid = 'kc' + c + '_' + (seed % 1000);
+      var cid = 'kc' + builds + '_' + c;   /* unique per build: two builds coexist during a crossfade */
       cl.innerHTML = '<svg viewBox="0 0 ' + cw.toFixed(0) + ' ' + (ch + 4).toFixed(0) + '" aria-hidden="true"><clipPath id="' + cid + '"><rect width="' + cw.toFixed(0) + '" height="' + (ch + 4).toFixed(1) + '"/></clipPath>'
         + '<g clip-path="url(#' + cid + ')"><g class="sh" transform="translate(0,4)">' + bumps + '</g>' + bumps + '</g></svg>';
       cl.style.cssText = 'top:' + r(60, horizon - 280).toFixed(0) + 'px;width:' + cw.toFixed(0) + 'px;height:' + (ch + 4).toFixed(0) + 'px;'
@@ -213,6 +233,7 @@
     }
   }
 
+  reseed(5);
   /* ---- the five ridges ---- */
   var gap = knob('--hills-gap', 78), ridges = [];
   for(var h = 0; h < 5; h++){
@@ -222,6 +243,7 @@
   }
   function onRidge(layer, x){ return yAt(ridges[Math.max(0, Math.min(4, layer))], x); }
 
+  reseed(6);
   /* the near ground is never a bare slab: tufts along the cut line and a
      scatter of fallen leaves. One static layer per ridge. */
   (function(){
@@ -288,6 +310,7 @@
     t.innerHTML = '<svg viewBox="0 0 ' + w.toFixed(1) + ' ' + (ht * 1.02).toFixed(1) + '" fill="' + color + '" aria-hidden="true">' + poly + '</svg>';
     t.style.cssText = 'left:' + (x - w / 2).toFixed(0) + 'px;top:' + (base - ht + 8).toFixed(0) + 'px;width:' + w.toFixed(0) + 'px;height:' + (ht * 1.02).toFixed(0) + 'px;z-index:' + (11 + layer * 10);
   }
+  reseed(7);
   if(has('birches')){
     var bf = knob('--birch-from', 70), bt = knob('--birch-to', 640);
     for(var i = 0; i < 4; i++){
@@ -296,6 +319,7 @@
       birch(bxp, bl2, onRidge(bl2, bxp) + r(40, 120));
     }
   }
+  reseed(8);
   if(has('pines')){
     var pa = knob('--pines-at', 1700);
     for(var p = 0; p < 7; p++){
@@ -312,8 +336,10 @@
     /* body and haunch */
     '<polygon class="rust" points="50,58 72,46 86,60 102,88 114,124 110,152 94,166 46,166 46,140 40,110 40,88"/>' +
     /* forelegs in dark socks */
-    '<polygon class="sock" points="38,112 50,114 52,170 32,170 36,150"/>' +
-    '<polygon class="sock" points="54,128 62,128 64,170 52,170"/>' +
+    '<polygon class="tail" points="54,126 63,128 64,170 52,170"/>' +
+    '<polygon class="sock" points="52,148 63.5,148 64,170 52,170"/>' +
+    '<polygon class="rust" points="38,110 51,113 52,170 32,170 36,150"/>' +
+    '<polygon class="sock" points="35,144 51.6,144 52,170 32,170 35,150"/>' +
     /* white bib */
     '<polygon class="cream" points="22,58 40,64 58,62 52,84 44,108 36,90 28,72"/>' +
     /* head and ears */
@@ -347,6 +373,7 @@
   if(has('fox')) fox('sit');
   if(has('foxsleep')) fox('sleep');
 
+  reseed(9);
   /* ---- campfire ---- */
   if(has('fire')){
     var fxp = knob('--fire-x', 1250), fsc = knob('--fire-scale', 1), fyl = onRidge(4, fxp);
@@ -378,6 +405,7 @@
     mug.style.cssText = 'left:' + (mgx - 80) + 'px;top:' + (mgy - 160).toFixed(0) + 'px;z-index:57';
   }
 
+  reseed(10);
   /* ---- falling (or blown) leaves ---- */
   var LEAF = [
     '<polygon points="0,-10 3,-4 9,-6 6,0 10,3 3,4 0,10 -3,4 -10,3 -6,0 -9,-6 -3,-4"/>',     /* maple */
@@ -401,13 +429,33 @@
   /* ---- grain + vignette: one static layer each ---- */
   div('k-grain'); div('k-vignette');
 
-  stage.insertBefore(frag, stage.firstChild);
+  var nodes = Array.prototype.slice.call(frag.childNodes), old = built;
+  built = nodes;
+  if(fade && old.length && !still){
+    /* same z-indexes, later in the DOM: the new scenery lands on top of the
+       old one, fades in, and only then is the old one removed */
+    /* a Web Animation, not a class: a class's `animation` would replace the
+       clouds' and leaves' own drift instead of adding to it */
+    nodes.forEach(function(n){ if(n.animate) n.animate([{ opacity:0 }, { opacity:1 }], { duration:3000, easing:'ease-in-out' }); });
+    stage.insertBefore(frag, old[old.length - 1].nextSibling);
+    setTimeout(function(){ old.forEach(function(n){ n.remove(); }); }, 3200);
+  } else {
+    old.forEach(function(n){ n.remove(); });
+    stage.insertBefore(frag, stage.firstChild);
+  }
+  return true;
+  }
+  if(!build(false)) return;
+  window.KINDLING = { rebuild:function(){ return build(true); } };
 
   /* ---- geese: a skein crosses every minute or so ---- */
   if(has('geese') && !still && !calm){
     var GOOSE = '<svg viewBox="0 0 40 16"><polygon points="0,9 14,4 19,0 22,5 40,2 24,9 20,14 16,9"/></svg>';
     var flyGeese = function(){
       setTimeout(flyGeese, r(50000, 95000));
+      /* an OBS source that is hidden can pause animations, so animationend
+         never fires and skeins would pile up: never keep more than one */
+      Array.prototype.forEach.call(stage.querySelectorAll('.k-geese'), function(old){ old.remove(); });
       var g = document.createElement('div');
       g.className = 'k-geese';
       var n2 = 5 + (rnd() * 4 | 0), html = '';

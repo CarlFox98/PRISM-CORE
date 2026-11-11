@@ -18,7 +18,8 @@
 .row .ltag.count{ --rot:-1.5deg; width:260px; }
 .row .ltag.wide{ --rot:1.2deg; width:420px; }
 .row .num{ font-size:84px; }
-.row .wide .num{ font-size:52px; line-height:1.15; white-space:nowrap; max-width:360px; overflow:hidden; text-overflow:clip; }
+.row .count .num{ max-width:210px; white-space:nowrap; overflow:hidden; }
+.row .wide .num{ font-size:52px; line-height:1.15; white-space:nowrap; max-width:360px; overflow:hidden; overflow-wrap:anywhere; text-align:center; }
 .row .note{ font-family:var(--display); font-style:italic; font-weight:600; font-size:24px; color:var(--ink3); }
 .signs{ left:1560px; top:420px; }
 .bye{ left:1560px; top:322px; --rot:-4deg; white-space:nowrap; }
@@ -42,8 +43,20 @@
 <script>
 /* shrink the newest follower's name until it fits its tag */
 (function(){
+  /* the follower count shrinks too, so a five-digit pack still clears the tag's edges */
+  var cnt = document.querySelector('.ltag.count .num');
+  if(cnt){
+    var fitCount = function(){ var fs = 84; cnt.style.fontSize = fs + 'px'; while(cnt.scrollWidth > cnt.clientWidth && fs > 44){ fs -= 4; cnt.style.fontSize = fs + 'px'; } };
+    new MutationObserver(fitCount).observe(cnt, { childList:true, characterData:true, subtree:true });
+    if(document.fonts && document.fonts.ready) document.fonts.ready.then(fitCount);
+  }
   var el = document.querySelector('.ltag.wide .js-latest'); if(!el) return;
-  function fit(){ var fs = 52; el.style.fontSize = fs + 'px'; while(el.scrollWidth > el.clientWidth && fs > 26){ fs -= 2; el.style.fontSize = fs + 'px'; } }
+  function fit(){
+    var fs = 52; el.style.whiteSpace = 'nowrap'; el.style.fontSize = fs + 'px';
+    while(el.scrollWidth > el.clientWidth && fs > 30){ fs -= 2; el.style.fontSize = fs + 'px'; }
+    /* still too wide at the floor (a 25+ character name)? wrap it, don't clip it */
+    if(el.scrollWidth > el.clientWidth) el.style.whiteSpace = 'normal';
+  }
   new MutationObserver(fit).observe(el, { childList:true, characterData:true, subtree:true });
   if(document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
 })();

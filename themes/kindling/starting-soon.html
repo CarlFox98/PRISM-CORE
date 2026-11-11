@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="kindling.css">
 <style>
 /* Golden hour. The fox has found its spot on the ridge to watch the sun go down. */
-.stage{ --hills-y:610; --sun-x:1225; --sun-y:610; --sun-size:380; --fox-x:1322; --fox-layer:3; --fox-scale:1.1;
+.stage{ --hills-y:610; --sun-x:1225; --sun-y:572; --sun-size:390; --fox-x:1322; --fox-layer:3; --fox-scale:1.1;
   --birch-from:80; --birch-to:580; --pines-at:1790; }
 .main{ left:800px; top:92px; width:660px; display:flex; flex-direction:column; gap:22px; align-items:flex-start; }
 .main .title{ margin-top:6px; }
@@ -21,10 +21,16 @@
 .gear{ cursor:pointer; background:none; border:0; font-size:26px; color:var(--paper); margin-top:70px; opacity:0; transition:opacity .2s; }
 .gear:hover, .gear:focus-visible{ opacity:1; }
 /* last ten seconds: the tags go ember; at zero a stamp replaces the clock */
-[data-prism-countdown].cd-final .ltag::before{ background:#FBD98A; }
-.live-stamp{ display:none; position:absolute; left:40px; top:40px; z-index:3; font-size:44px; padding:8px 26px; border-width:5px; --rot:-7deg; }
-[data-prism-countdown].done .live-stamp{ display:inline-block; animation:k-stampin .45s cubic-bezier(.2,1.6,.4,1) backwards; }
-[data-prism-countdown].done .ltag{ opacity:.55; }
+[data-prism-countdown].cd-final .ltag{ --tag:#FBD98A; }
+.live-card{ display:none; margin-top:34px; padding:22px 28px; --rot:1.5deg; transform:rotate(var(--rot)); }
+.live-stamp{ font-size:42px; padding:6px 22px; border-width:5px; letter-spacing:3px; --rot:-5deg; }
+/* at zero the tags come down and a card with a big ink stamp takes their place
+   (sized to stay left of the fox) */
+[data-prism-countdown].done .ltag, [data-prism-countdown].done .colon{ display:none; }
+[data-prism-countdown].done .live-card{ display:inline-block; }
+[data-prism-countdown].done .live-stamp{ animation:k-stampin .45s cubic-bezier(.2,1.6,.4,1) .15s backwards; }
+@media (prefers-reduced-motion: reduce){ [data-prism-countdown].done .live-stamp{ animation:none; } }
+html.k-still [data-prism-countdown].done .live-stamp{ animation:none; }
 @keyframes k-stampin{ from{ opacity:0; transform:scale(1.8) rotate(-14deg); } to{ opacity:.88; transform:rotate(var(--rot)); } }
 .who{ left:1500px; top:52px; width:340px; display:flex; flex-direction:column; align-items:center; gap:14px; }
 .who .frame{ width:300px; height:300px; }
@@ -44,12 +50,12 @@
       <div class="ltag"><span class="string"></span><span class="num js-cd-min">05</span><span class="unit">min</span></div>
       <span class="colon">:</span>
       <div class="ltag"><span class="string"></span><span class="num js-cd-sec">00</span><span class="unit">sec</span></div>
-      <span class="stamp rust live-stamp">we're live!</span>
+      <div class="live-card paper deckle"><span class="stamp rust live-stamp">we're live!</span></div>
       <button class="gear js-cd-settings" title="Set countdown length">⚙</button>
     </div>
   </div>
   <div class="who land d2">
-    <div class="frame"><div class="mat paper deckle round"></div><img class="js-avatar" alt="NeoTheFox98"><i class="washi a"></i><i class="washi b green"></i></div>
+    <div class="frame"><div class="mat paper deckle round"></div><img class="js-avatar" alt=""><i class="washi a"></i><i class="washi b green"></i></div>
     <div class="nametag paper deckle"><span class="plate js-name">NeoTheFox98</span></div>
     <div class="credit">art · Yushy_Norev</div>
   </div>

@@ -43,18 +43,37 @@
   <div id="fx"></div>
 </div>
 <script>
-/* pick the sky from the clock before the scenery is built (re-picked on load
-   only: a wallpaper that rebuilt itself mid-stream would jump) */
+/* The sky follows the clock: golden by day, dusk in the early evening,
+   moon, stars and a campfire at night. It is re-checked every minute and
+   crossfades when it changes (kindling-scene.js rebuild), so a wallpaper left
+   up all afternoon still turns to night. ?sky= pins one. */
 (function(){
-  var s = document.querySelector('.stage'), h = new Date().getHours(), q = new URLSearchParams(location.search).get('sky');
-  var sky = q || (h >= 7 && h < 16 ? 'golden' : h >= 16 && h < 19 ? 'dusk' : 'night');
-  s.setAttribute('data-sky', sky);
-  s.setAttribute('data-kindle', s.getAttribute('data-kindle') + (sky === 'night' ? ' moon stars fire' : sky === 'dusk' ? ' sun stars' : ' sun'));
+  var s = document.querySelector('.stage'), base = s.getAttribute('data-kindle'), pin = new URLSearchParams(location.search).get('sky');
+  function skyNow(){ var h = new Date().getHours(); return pin || (h >= 7 && h < 16 ? 'golden' : h >= 16 && h < 19 ? 'dusk' : 'night'); }
+  function apply(sky){
+    s.setAttribute('data-sky', sky);
+    s.setAttribute('data-kindle', base + (sky === 'night' ? ' moon stars fire' : sky === 'dusk' ? ' sun stars' : ' sun'));
+  }
+  apply(skyNow());
+  window.KINDLING_SKY = { now:skyNow, apply:apply };
 })();
 </script>
 <script>window.PRISM_WALLPAPER = { tint:{ wheel:'#D99A3E', coinflip:'#F6C35B', slots:'#B4532A', hype:'#8E2C3A' }, fallbackTint:'#F3E7CF', seasonCount:0 };</script>
 <script src="kindling-scene.js"></script>
-<script>/* the sun (or moon) bobs on every redeem */ document.querySelectorAll('.k-sun,.k-moon,.k-fox').forEach(function(e){ e.classList.add('js-surge'); });</script>
+<script>
+(function(){
+  /* the sun (or moon) and the fox bob on every redeem */
+  function tag(){ document.querySelectorAll('.k-sun,.k-moon,.k-fox').forEach(function(e){ e.classList.add('js-surge'); }); }
+  tag();
+  var cur = document.querySelector('.stage').getAttribute('data-sky');
+  setInterval(function(){
+    var next = KINDLING_SKY.now();
+    if(next === cur || !window.KINDLING) return;
+    cur = next; KINDLING_SKY.apply(next);
+    if(KINDLING.rebuild()) tag();
+  }, 60000);
+})();
+</script>
 <script src="../../core/prism-config.js"></script>
 <script src="../../core/prism-engine.js"></script>
 <script src="../../core/prism-wallpaper.js"></script>

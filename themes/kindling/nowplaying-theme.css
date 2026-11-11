@@ -12,9 +12,15 @@
 }
 html,body{ font-family:'Nunito','Segoe UI',sans-serif; }
 .wrap{ top:16px; left:14px; }
-.card{ width:500px; padding:0; border:0; border-radius:0; background:transparent;
+.card{ position:relative; width:500px; padding:0; border:0; border-radius:0; background:transparent;
   -webkit-backdrop-filter:none; backdrop-filter:none; animation:rise .7s cubic-bezier(.2,.8,.2,1) both;
-  box-shadow:none; overflow:visible; filter:drop-shadow(0 6px 7px rgba(30,12,14,.45)); }
+  box-shadow:none; overflow:visible; filter:none; }
+/* the tag's shadow: a blurred copy of its shape on a pseudo-element. Not a
+   filter on .card, because the record spins inside it and would re-run the
+   filter every frame for as long as music plays. */
+.card::before{ content:""; position:absolute; inset:0; z-index:0; background:rgba(30,12,14,.4); transform:translate(2px,6px); filter:blur(5px);
+  clip-path:polygon(0 0,calc(100% - 26px) 0,100% 50%,calc(100% - 26px) 100%,0 100%); pointer-events:none; }
+.inner{ position:relative; z-index:1; }
 .inner{ background:#F3E7CF; border-radius:0; padding:12px 30px 12px 14px; gap:16px;
   clip-path:polygon(0 0,calc(100% - 26px) 0,100% 50%,calc(100% - 26px) 100%,0 100%); }
 .inner::after{ display:none; }

@@ -23,6 +23,13 @@ html,body{ width:100%; height:100%; background:transparent; overflow:hidden; }
 .name .plate{ font-family:var(--display); font-weight:900; font-size:28px; color:var(--ink); }
 body.demo{ background:#4E3150; }
 html.k-still .sprig{ animation:none; }
+/* a small camera source: scale the tape, the sprig and the name tag down with it */
+@media (max-width:520px){
+  .washi{ width:78px; height:22px; } .washi.br{ bottom:36px; }
+  .sprig{ width:60px; height:44px; right:92px; }
+  .mat{ padding:9px; } .inner{ inset:19px 19px 40px 19px; }
+  .name{ padding:5px 16px 6px; } .name .plate{ font-size:19px; }
+}
 @media (prefers-reduced-motion: reduce){ .sprig{ animation:none; } }
 </style>
 </head>
