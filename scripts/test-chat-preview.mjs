@@ -29,7 +29,7 @@ catch { console.log('· chat preview test skipped (playwright not installed)'); 
 const REPO = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const MIME = { '.html': 'text/html', '.css': 'text/css', '.js': 'application/javascript',
                '.json': 'application/json', '.woff2': 'font/woff2' };
-const SETS = ['prism-holo', 'prism-signal', 'prism-soft', 'prism-haunt'];
+const SETS = ['prism-holo', 'prism-signal', 'prism-soft', 'prism-haunt', 'prism-kindling'];
 const VENDORED = new Set([...fs.readFileSync(path.join(REPO, 'fonts', 'prism-fonts.css'), 'utf8')
   .matchAll(/font-family:\s*'([^']+)'/g)].map(m => m[1].toLowerCase()));
 

@@ -3,6 +3,79 @@
 All notable changes to PRISM. Loosely follows [Keep a Changelog](https://keepachangelog.com)
 and [Semantic Versioning](https://semver.org).
 
+## [2.8.0] - 2026-11-11
+
+Kindling, the November set: a fifth scene set, designed end to end by Claude.
+
+### Added
+- **PRISM Kindling** (`prism-kindling`, source `themes/kindling/`). A cut-paper
+  diorama of a November hillside. Every scene is built from stacked sheets of
+  flat card stock with scissor-cut edges and one soft shadow under each sheet:
+  no gloss, no glow. Kindling is paper plus fire, so the set runs from golden
+  hour to embers.
+  - **Starting Soon:** a low paper sun behind the ridge, birch trunks, and the
+    fox sitting on the ridge watching it. The countdown hangs on two luggage
+    tags strung on twine; a tag swings when its digit changes, the tags warm up
+    for the last ten seconds, and a "we're live!" stamp lands at zero.
+  - **Be Right Back:** dusk, a campfire and a steaming mug on a stump, the
+    fox's spot empty and its paw prints heading off ("gone to fetch more
+    firewood").
+  - **Stream Ending:** night, a paper moon, the fox curled up asleep by the
+    embers. "Thankful for You", with the follower count and the newest
+    follower on tags.
+  - **Tech Difficulties:** a November gale. Leaves blow sideways, the title is
+    knocked crooked, and the five checks hang as tags that sway in the wind;
+    results arrive as ink colours (spruce ok, rust wobble, cranberry broken).
+  - **Wallpaper:** the whole diorama, with the sky picked from the clock:
+    golden by day, dusk in the evening, moon, stars and a campfire at night.
+    `?sky=golden|dusk|night` forces one.
+  - **Webcam frame / in-game layer:** a torn paper mat taped at the corners,
+    a few leaves skittering along the very bottom edge only.
+  - **Thank You:** the follower's name drops in on a luggage tag, swings on
+    its string, settles, and a "welcome to the pack" stamp thumps onto it.
+  - **Widgets:** chat as torn paper slips (the chatter's Twitch colour lives on
+    a strip of tape beside the name, so it never fights the paper for
+    contrast); the shoutout as a ruled field-journal page with the clip held
+    down like a photo; now-playing as a paper tag with the album art turning
+    like a record; redeems as taped-up paper cards, a copper coin, seed-packet
+    slots and a wheel in rust, moss, ochre, plum, cranberry and spruce.
+  - **Sound kit:** `--fx-kit:kindling` (wood-block knock, twig snap, kalimba,
+    glockenspiel, a fire that crackles up, a crumpled page). Needs the
+    matching `fx.js` in Stream Manager; older versions fall back to the
+    default kit.
+- **Fraunces**, vendored (static instances with its SOFT and WONK axes baked in,
+  so the soft, slightly wonky cut works in OBS without
+  `font-variation-settings`).
+- `scripts/fetch-fonts.py --family NAME` fetches one family and merges it into
+  `prism-fonts.css`, leaving every other family's files untouched (Google
+  re-cuts its files now and then, so a full re-fetch churns the whole folder).
+  The script now keeps italic faces (`font-style` was hard-coded to normal) and
+  points weights that Google serves from one variable file at a single woff2
+  instead of saving duplicates.
+
+### Layout decisions (Kindling only)
+- **The chat column is reserved.** OBS's PRISM Chat source sits at x 40-740,
+  y 240-1040 on every standby scene, which overlapped the left side of every
+  set. Kindling keeps that column for scenery only and puts all content in
+  x 780-1880. The Spotify slot (x 700-1220, y 925+) and the Base webcam corner
+  (x 1620+, y 880+) stay clear too. Add `?slots` to any Kindling scene to
+  outline all three.
+- Featured viewers hang in a short column above the chat column (y 16-232),
+  the one free strip on Kindling's Starting Soon.
+
+### Performance
+Measured in a headless software render (relative numbers only):
+Kindling's scenes run at 55-60 fps against Haunt's ~42 on the same machine.
+Getting there meant three findings worth keeping:
+- A full-frame `mix-blend-mode` (the paper grain) re-blends every pixel every
+  tick: 19 -> 32 fps when it became normal blending.
+- Anything that moves **inside** an element with a `filter` re-runs that
+  filter every frame. A bobbing leaf on the goal bar inside its shadowed card
+  cost ~9 fps on its own; the breathing fox and the mug's steam did the same
+  to their shadows. Kindling's paper cut-outs hold still, and shadows sit on
+  the static parts only.
+- Shadows on drifting clouds are drawn into their SVG rather than filtered.
+
 ## [2.7.2] - 2026-11-04
 
 ### Added

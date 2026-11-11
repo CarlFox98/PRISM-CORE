@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en" data-anchor="bottom" data-align="left">
+<head>
+<meta charset="UTF-8">
+<title>PRISM Kindling: Chat Preview</title>
+<link rel="stylesheet" href="../../fonts/prism-fonts.css">
+<link rel="stylesheet" href="kindling.css">
+<!-- Previews the REAL chat overlay: prism-chat-base.css for structure plus
+     this set's chat-theme.css for the skin, drawn with the same .pc-* DOM
+     core/prism-chat.js builds. What this page shows is what ships. -->
+<link rel="stylesheet" href="../../core/prism-chat-base.css">
+<link rel="stylesheet" href="chat-theme.css">
+<style>
+/* Preview stage only; none of this ships with the overlay.
+   prism-chat-base.css makes html/body transparent and full-height for OBS,
+   so the stage backdrop has to be put back here, after it.
+   The chat sits where OBS puts it on the standby scenes: the left column. */
+html,body{ background:#4E3150 !important; height:100%; overflow:hidden; }
+.stage{ --hills-y:600; --sun-x:1240; --sun-y:620; --sun-size:380; --fox-x:1380; --fox-layer:3; --birch-from:70; --birch-to:640; --pines-at:1780; }
+.shell{ position:absolute; left:40px; top:240px; width:700px; height:800px; z-index:120; }
+#pc-feed{ height:100%; }
+.cap{ position:absolute; left:820px; top:80px; width:980px; display:flex; flex-direction:column; gap:18px; align-items:flex-start; z-index:120; }
+.cap .lede{ font-size:30px; }
+</style>
+</head>
+<body>
+<div class="stage" data-kindle="sun clouds hills birches pines fox leaves" data-seed="5">
+  <div class="cap">
+    <div class="kraft">chat preview · kindling</div>
+    <div class="lede">The live overlay is <b>chat/prism-chat.html</b>, deployed with
+      <b>scripts/deploy-chat.py</b> and added to OBS as
+      <b>http://localhost:5000/static/chat/chat.html</b>. It restyles itself from
+      this set's <b>chat-theme.css</b> within 60s of a set switch.</div>
+  </div>
+  <div class="shell"><div id="pc-feed" role="log" aria-label="Chat preview"></div></div>
+</div>
+<script>window.PRISM_CHATDEMO = { colors:['#B4532A','#4F6B45','#8E2C3A','#D99A3E','#5A3756','#22413D'] };</script>
+<script src="kindling-scene.js"></script>
+<script src="../../core/prism-chat-demo.js"></script>
+</body>
+</html>

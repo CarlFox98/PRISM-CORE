@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>PRISM Kindling: In-game Layout</title>
+<link rel="stylesheet" href="kindling.css">
+<style>
+/* In-game frame layer. Put it ABOVE your game capture in OBS; the middle is
+   transparent. The webcam goes behind the cam window (560x315 at 40,721),
+   and the now-playing + shoutout browser sources sit in the marked slots.
+   Add ?demo to the URL to see the slots filled with placeholders. */
+html,body{ background:transparent; }
+.stage{ background:transparent; }
+/* a few leaves still drift past the very bottom edge, never over the game */
+.drift{ left:0; right:0; bottom:0; height:120px; z-index:1; pointer-events:none; overflow:hidden; }
+.drift i{ position:absolute; bottom:-30px; width:22px; height:22px; animation:k-skitter linear infinite; }
+.drift svg{ width:100%; height:100%; display:block; filter:drop-shadow(0 2px 2px rgba(30,10,10,.4)); }
+@keyframes k-skitter{ from{ transform:translate(-80px,0) rotate(0); } 50%{ transform:translate(1000px,-50px) rotate(260deg); } to{ transform:translate(2040px,10px) rotate(540deg); } }
+.follow{ left:40px; top:36px; display:flex; align-items:center; gap:12px; padding:10px 24px 10px 14px; --rot:-1deg; transform:rotate(var(--rot)); font-size:24px; font-weight:800; }
+.follow svg{ width:28px; height:28px; fill:var(--rust); }
+.follow .k{ font-family:var(--body); font-weight:900; font-size:22px; letter-spacing:2px; color:var(--ink2); text-transform:uppercase; }
+.follow .js-latest{ font-family:var(--display); font-weight:900; font-size:26px; }
+.goalcard{ left:40px; top:110px; width:440px; padding:14px 20px 18px; --rot:.8deg; transform:rotate(var(--rot)); }
+.goal .top .k{ font-size:22px; }
+/* cam window: the same torn paper mat as the webcam frame, taped down */
+.camwrap{ left:30px; bottom:34px; width:580px; height:335px; z-index:3; filter:drop-shadow(0 6px 8px rgba(38,16,18,.5)); pointer-events:none; }
+.cam{ position:absolute; inset:0; background:var(--paper); clip-path:var(--deckle, none); padding:10px;
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask-composite:exclude; }
+.camtape.a{ left:6px; bottom:330px; --rot:-36deg; z-index:4; } .camtape.b{ left:510px; bottom:330px; --rot:34deg; z-index:4; }
+.name{ left:66px; bottom:14px; z-index:5; padding:6px 24px 7px; --rot:-2deg; transform:rotate(var(--rot)); }
+.name .plate{ font-family:var(--display); font-weight:900; font-size:26px; color:var(--ink); }
+.slot{ display:none; align-items:center; justify-content:center; font-family:var(--body); font-weight:900; font-size:22px; letter-spacing:4px; text-transform:uppercase;
+  color:rgba(243,231,207,.7); border:3px dashed rgba(243,231,207,.55); border-radius:10px; background:rgba(43,33,28,.4); }
+.slot.np{ right:40px; top:36px; width:520px; height:92px; border-radius:999px; }
+.slot.so{ right:40px; bottom:44px; width:900px; height:280px; }
+.game{ inset:0; display:none; align-items:center; justify-content:center; font-family:var(--display); font-size:30px; letter-spacing:8px; color:rgba(255,255,255,0.16); }
+body.demo{ background:linear-gradient(160deg,#5c6e5a,#33402f 55%,#1f2a1d); }
+body.demo .slot, body.demo .game{ display:flex; }
+html.k-still .drift i{ animation-play-state:paused; }
+@media (prefers-reduced-motion: reduce){ .drift{ display:none; } }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="game">GAME CAPTURE</div>
+  <div class="drift" aria-hidden="true"></div>
+  <div class="follow paper deckle js-latest-wrap" hidden><svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="14" cy="26" rx="7" ry="9"/><ellipse cx="26" cy="14" rx="7" ry="9"/><ellipse cx="40" cy="14" rx="7" ry="9"/><ellipse cx="52" cy="26" rx="7" ry="9"/><path d="M32 30c-10 0-18 10-18 18 0 7 6 10 12 8 3-1 4-2 6-2s3 1 6 2c6 2 12-1 12-8 0-8-8-18-18-18z"/></svg><span class="k">new in the pack</span><span class="js-latest"></span></div>
+  <div class="goalcard paper deckle"><div class="goal"><div class="top"><span class="k">kindling gathered</span><span class="v"><span class="js-goal-now">-</span> / <span class="js-goal-target">-</span></span></div><div class="track"><div class="fill js-goal-fill"></div></div></div></div>
+  <div class="camwrap"><div class="cam deckle"></div></div>
+  <i class="washi camtape a"></i><i class="washi camtape b green"></i>
+  <div class="name paper deckle"><span class="plate js-name">NeoTheFox98</span></div>
+  <div class="slot np">now playing · widget</div>
+  <div class="slot so">shoutout · widget</div>
+</div>
+<script>
+(function(){
+  var Q = new URLSearchParams(location.search);
+  if(Q.has('demo')) document.body.classList.add('demo');
+  var host = document.querySelector('.drift'), C = ['#B4532A','#D99A3E','#8E2C3A','#F6C35B'];
+  var P = '<polygon points="0,-10 3,-4 9,-6 6,0 10,3 3,4 0,10 -3,4 -10,3 -6,0 -9,-6 -3,-4"/>', html = '';
+  for(var i = 0; i < 4; i++){
+    var d = 30 + i * 9;
+    html += '<i style="animation-duration:' + d + 's;animation-delay:-' + (i * d / 4 + i * 3) + 's"><svg viewBox="-11 -11 22 22" fill="' + C[i] + '">' + P + '</svg></i>';
+  }
+  host.innerHTML = html;
+})();
+</script>
+<script src="kindling-scene.js"></script>
+<script src="../../core/prism-config.js"></script>
+<script src="../../core/prism-engine.js"></script>
+</body>
+</html>

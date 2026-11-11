@@ -1,0 +1,142 @@
+/* ============================================================
+   PRISM 2.8 KINDLING · interactive redeem theme
+   Restyles Stream Manager's coin flip / 50-50, Lucky + Risky wheel,
+   slots, hype, featured viewers and active-effect chips
+   (static/interactive/*.html), which load it from /overlays/active/,
+   the same contract as shoutout-theme.css. Only restyles: markup, timing
+   and the .show transitions stay the overlays' own.
+   ============================================================ */
+/* Fonts come from the overlay page itself (/overlays/PRISM/fonts/prism-fonts.css).
+   Never @import here: this file is re-read every 60s. */
+
+:root{
+  --ink:#2B211C; --ink-soft:#6E5A4A;
+  --c1:#B4532A; --c2:#D99A3E; --c3:#4F6B45; --c4:#F08A3C; --c5:#F6C35B; --cran:#8E2C3A;
+  --paper:#F3E7CF; --kraft:#C99A68; --shadow:rgba(30,12,14,0.5);
+
+  /* Stream Manager's sound kit (fx.js) reads this: wood, kalimba and fire.
+     Older Stream Managers without the kindling kit fall back to the default. */
+  --fx-kit:kindling;
+
+  /* wheel canvas tokens (read by wheel.html) */
+  --wheel-style:flat;
+  --wheel-font:'Fraunces',serif; --wheel-weight:900; --wheel-ink:#F3E7CF;
+  --wheel-stroke:#F3E7CF; --wheel-stroke-w:4; --wheel-ring:#2B211C; --wheel-ring-w:10;
+  --wheel-palette:#B4532A,#4F6B45,#C2843F,#5A3756,#8E2C3A,#22413D;
+  --wheel-case:none;
+  --wheel-lucky:#4F6B45; --wheel-risky:#8E2C3A;
+  --wheel-ring-risky:#8E2C3A;
+
+  /* hype accents per kind (read by hype.html) */
+  --hype-raid:#8E2C3A; --hype-bits:#D99A3E; --hype-sub:#4F6B45; --hype-follow:#B4532A; --hype-firstchat:#5A3756;
+}
+html,body{ font-family:'Nunito','Segoe UI',sans-serif; }
+
+/* ---------- the shared card: a sheet of card stock that drops in ---------- */
+.ov .card,.ov .banner{ padding:0; border:0; border-radius:4px; overflow:visible; animation:none;
+  background:var(--paper);
+  -webkit-backdrop-filter:none; backdrop-filter:none;
+  box-shadow:0 2px 0 #D9C7A2, 0 5px 0 #BFA47C, 0 28px 44px var(--shadow);
+  transform:translateY(-60px) rotate(-4deg); transform-origin:50% 0;
+  transition:opacity .4s ease, transform .9s cubic-bezier(.2,1.5,.4,1); }
+.ov .card.show,.ov .banner.show{ transform:rotate(-.6deg); }
+/* tape holding the card to the screen */
+.ov .card::before,.ov .banner::before{ content:""; position:absolute; left:50%; top:-18px; width:150px; height:38px; margin-left:-75px; z-index:4;
+  transform:rotate(-2deg); pointer-events:none;
+  background:repeating-linear-gradient(-45deg, rgba(217,154,62,.65) 0 9px, rgba(240,200,140,.65) 9px 18px);
+  clip-path:polygon(0 0,4% 18%,0 36%,4% 54%,0 72%,4% 90%,0 100%,100% 100%,96% 82%,100% 64%,96% 46%,100% 28%,96% 10%,100% 0); }
+.ov .card-inner,.ov-slots .inner,.ov-hype .inner{ background:transparent; border-radius:4px; }
+.ov .card.risky{ background:#F0D9CF; }
+.ov .card.risky::before{ background:repeating-linear-gradient(90deg, rgba(142,44,58,.7) 0 6px, rgba(200,110,110,.6) 6px 12px); }
+
+/* eyebrow -> a strip of kraft paper */
+.ov .eyebrow,.ov-hype .kind{ padding:8px 30px; border-radius:0; background:var(--accent,var(--kraft)); color:var(--ink);
+  font-family:'Nunito',sans-serif; font-size:24px; font-weight:900; letter-spacing:3px; text-transform:uppercase; text-shadow:none; transform:rotate(-1.5deg);
+  clip-path:polygon(0 6%,3% 0,30% 4%,62% 0,97% 3%,100% 0,98% 40%,100% 70%,97% 100%,60% 96%,25% 100%,2% 97%,0 60%,2% 35%); filter:none; }
+.ov .eyebrow .dot{ display:none; }
+
+/* big words: Fraunces, ink on paper */
+.ov .result,.ov .title,.ov .winner .label,.ov-hype .headline{
+  font-family:'Fraunces',Georgia,serif; font-weight:900; letter-spacing:0;
+  background:none; -webkit-background-clip:border-box; background-clip:border-box;
+  -webkit-text-fill-color:#2B211C; color:#2B211C; filter:none; animation:none; }
+
+/* "for <name>" */
+.ov .who{ padding:6px 22px; border:2px dashed rgba(169,123,78,.7); border-radius:4px; animation:none;
+  background:transparent; color:var(--ink-soft); font-size:24px; font-weight:700; letter-spacing:0; }
+.ov .who b{ color:var(--ink); font-weight:900; }
+
+/* ---------- coin flip / 50-50: a copper coin, struck in relief ---------- */
+.ov-coinflip .card{ width:580px; }
+.ov-coinflip .card-inner{ padding:46px 40px 40px; }
+.ov-coinflip .eyebrow{ --accent:var(--kraft); }
+.ov-coinflip .card.is5050 .eyebrow{ --accent:var(--c5); }
+.ov-coinflip .card.lose{ background:#F0D9CF; }
+.ov-coinflip .card.lose .eyebrow{ background:var(--cran); color:var(--paper); }
+.ov-coinflip .face{ background:#C2843F; color:#2B211C;
+  font-family:'Fraunces',serif; font-weight:900; font-size:30px; letter-spacing:1px; text-transform:none; text-shadow:0 1px 0 rgba(255,240,200,.5);
+  box-shadow:inset 0 0 0 5px #A06A2E, inset 0 0 0 9px #D9A35A, 0 3px 0 #8A5A26; }
+.ov-coinflip .face .inner{ width:calc(100% - 30px); height:calc(100% - 30px); background:#D9A35A; box-shadow:inset 0 2px 4px rgba(90,50,10,.35); }
+.ov-coinflip .coin{ filter:drop-shadow(0 14px 14px rgba(30,12,14,.45)); }
+.ov-coinflip .result{ font-size:72px; }
+.ov-coinflip .card.lose .result{ -webkit-text-fill-color:var(--cran); color:var(--cran); }
+
+/* ---------- wheel: a paper pinwheel on an ink rim ---------- */
+.ov-wheel .card-inner{ padding:36px 48px 40px; }
+.ov-wheel .title{ font-size:60px; }
+.ov-wheel .card.risky .eyebrow{ background:var(--cran); color:var(--paper); }
+.ov-wheel canvas{ filter:drop-shadow(0 12px 14px rgba(30,12,14,.45)); }
+.ov-wheel .hub{ width:96px; height:96px; border:0; animation:none; background:#F3E7CF;
+  box-shadow:0 0 0 6px #2B211C, 0 0 0 9px #C99A68, 0 6px 10px rgba(30,12,14,.4); }
+.ov-wheel .card.risky .hub{ background:#F0D9CF; box-shadow:0 0 0 6px #8E2C3A, 0 0 0 9px #C99A68, 0 6px 10px rgba(30,12,14,.4); }
+.ov-wheel .hub .glyph{ font-size:42px; filter:none; }
+.ov-wheel .pointer{ top:-16px; border-left-width:22px; border-right-width:22px; border-top:44px solid #2B211C;
+  filter:drop-shadow(0 4px 2px rgba(30,12,14,.4)); }
+.ov-wheel .winner .label{ font-size:42px; max-width:640px; line-height:1.15; }
+
+/* ---------- slots: three seed packets ---------- */
+.ov-slots .card.win{ background:#FBEBC4; }
+.ov-slots .inner{ padding:42px 48px 44px; }
+.ov-slots .eyebrow{ --accent:var(--c5); }
+.ov-slots .reel{ border:0; border-radius:4px; background:#FBF5E6;
+  box-shadow:inset 0 0 0 3px #F3E7CF, inset 0 0 0 5px rgba(169,123,78,.6), 0 6px 10px rgba(30,12,14,.3); }
+.ov-slots .reel:nth-child(2){ background:#F3EAD2; }
+.ov-slots .reels{ gap:24px; }
+.ov-slots .reel::before{ background:linear-gradient(#FBF5E6,transparent); }
+.ov-slots .reel::after{ background:linear-gradient(transparent,#FBF5E6); }
+.ov-slots .result{ font-size:52px; }
+.ov-slots .who{ padding:0; border:0; background:none; color:var(--ink-soft); font-size:24px; font-weight:700; }
+.ov-slots .who b{ color:var(--ink); }
+
+/* ---------- hype (raid / bits / sub / follow / first chat) ---------- */
+.ov-hype .banner{ min-width:760px; }
+.ov-hype .inner{ padding:44px 64px 44px; gap:14px; }
+.ov-hype .kind{ --accent:var(--kraft); }
+.ov-hype .emoji{ width:120px; height:120px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+  background:#E6D5B3; box-shadow:0 0 0 6px #F3E7CF, 0 0 0 8px rgba(169,123,78,.6), 0 8px 12px rgba(30,12,14,.3); font-size:58px;
+  animation:kd-bounce 2.4s cubic-bezier(.3,1.6,.5,1) infinite; }
+@keyframes kd-bounce{ 0%,100%{ transform:rotate(-4deg); } 50%{ transform:rotate(5deg) translateY(-6px); } }
+.ov-hype .headline{ font-size:80px; line-height:1.02; }
+.ov-hype .sub{ font-family:'Fraunces',serif; font-style:italic; font-size:30px; font-weight:600; color:var(--ink-soft); letter-spacing:0; }
+
+/* ---------- featured viewers (Starting Soon) ----------
+   Kindling's Starting Soon is full on the right (title, tags, fox, avatar),
+   and OBS's chat column only starts at y 240. The strip above it, among
+   the birch trunks, is free: the chips hang there in a short column. */
+.ov-featured{ --feat-top:16px; --feat-right:auto; --feat-left:40px; --feat-dir:column; --feat-align:flex-start;
+  --feat-gap:8px; --feat-avatar:40px; --feat-name-max:240px; }
+.ov-featured .feat-title{ padding:6px 22px; background:#C99A68; color:#2B211C; border-radius:0;
+  font-family:'Nunito',sans-serif; font-size:20px; font-weight:900; letter-spacing:3px; text-transform:uppercase; text-shadow:none; transform:rotate(-2deg);
+  clip-path:polygon(0 6%,3% 0,30% 4%,62% 0,97% 3%,100% 0,98% 40%,100% 70%,97% 100%,60% 96%,25% 100%,2% 97%,0 60%,2% 35%); }
+.ov-featured .fv{ border:0; border-radius:4px; background:#F3E7CF; padding:6px 20px 6px 6px;
+  -webkit-backdrop-filter:none; backdrop-filter:none; box-shadow:0 2px 0 #D9C7A2, 0 10px 16px var(--shadow); }
+.ov-featured .fv:nth-child(even){ transform:rotate(1deg); } .ov-featured .fv:nth-child(odd){ transform:rotate(-1deg); }
+.ov-featured .fv img, .ov-featured .fv .fv-letter{ box-shadow:0 0 0 3px #E6D5B3;
+  background:#D2BD95; color:var(--ink); font-family:'Fraunces',serif; font-weight:900; }
+.ov-featured .fv-name{ font-family:'Fraunces',serif; font-weight:900; color:var(--ink); letter-spacing:0; }
+
+/* ---------- active-effect chips: paper tickets ---------- */
+.ov-status .chip{ border:0; border-radius:4px; background:#F3E7CF; color:var(--ink);
+  font-family:'Nunito',sans-serif; font-weight:800; box-shadow:0 2px 0 #D9C7A2, 0 10px 16px var(--shadow); }
+.ov-status .chip .t{ padding:2px 12px; border-radius:3px; background:var(--c1); color:#F3E7CF; font-family:'Fraunces',serif; font-weight:900; }
+.ov-status .chip.ending .t{ background:var(--cran); }

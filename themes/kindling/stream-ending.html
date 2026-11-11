@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>PRISM Kindling: Stream Ending</title>
+<link rel="stylesheet" href="kindling.css">
+<style>
+/* Night. The fire is down to embers and the fox is curled up beside it.
+   November's word for the end of the night: thankful. */
+.stage{ --hills-y:640; --moon-x:1620; --moon-y:190; --moon-size:190; --fire-x:1250; --fire-scale:.72;
+  --fox-x:1420; --fox-layer:4; --fox-scale:1.15; --birch-from:80; --birch-to:600; --pines-at:1800; }
+/* embers: the flames sit low */
+.k-fire .f1{ height:44%; } .k-fire .f2{ height:32%; } .k-fire .f3{ height:20%; }
+.main{ left:800px; top:96px; width:900px; display:flex; flex-direction:column; gap:22px; align-items:flex-start; }
+.row{ left:820px; top:560px; display:flex; gap:34px; align-items:flex-start; }
+.row .twine{ position:absolute; left:-40px; right:-40px; top:-26px; transform:rotate(.8deg); }
+.row .ltag{ --string:40px; padding:56px 30px 24px; gap:6px; }
+.row .ltag.count{ --rot:-1.5deg; width:260px; }
+.row .ltag.wide{ --rot:1.2deg; width:420px; }
+.row .num{ font-size:84px; }
+.row .wide .num{ font-size:52px; line-height:1.15; white-space:nowrap; max-width:360px; overflow:hidden; text-overflow:clip; }
+.row .note{ font-family:var(--display); font-style:italic; font-weight:600; font-size:24px; color:var(--ink3); }
+.signs{ left:1560px; top:420px; }
+.bye{ left:1560px; top:322px; --rot:-4deg; white-space:nowrap; }
+</style>
+</head>
+<body>
+<div class="stage" data-kindle="moon stars hills birches pines fire foxsleep leaves" data-sky="night" data-seed="23">
+  <div class="main">
+    <div class="kraft land">the fire's burning low</div>
+    <div class="title land d1">Thankful<br>for You</div>
+    <div class="lede land d2">Thanks for sitting by the fire with me tonight.</div>
+  </div>
+  <div class="row">
+    <div class="twine land d2"></div>
+    <div class="ltag count land d3"><span class="string"></span><span class="label">the pack</span><span class="num js-followcount js-roll">-</span><span class="note">and growing</span></div>
+    <div class="ltag wide land d4 js-latest-wrap" hidden><span class="string"></span><span class="label">newest in the pack</span><span class="num js-latest"></span><span class="note">welcome to the den</span></div>
+  </div>
+  <div class="signs socials post" data-prism-socials></div>
+  <div class="bye stamp spruce land d6" style="color:var(--paper)">night night, pack</div>
+</div>
+<script>
+/* shrink the newest follower's name until it fits its tag */
+(function(){
+  var el = document.querySelector('.ltag.wide .js-latest'); if(!el) return;
+  function fit(){ var fs = 52; el.style.fontSize = fs + 'px'; while(el.scrollWidth > el.clientWidth && fs > 26){ fs -= 2; el.style.fontSize = fs + 'px'; } }
+  new MutationObserver(fit).observe(el, { childList:true, characterData:true, subtree:true });
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+})();
+</script>
+<script src="kindling-scene.js"></script>
+<script src="../../core/prism-config.js"></script>
+<script src="../../core/prism-engine.js"></script>
+</body></html>

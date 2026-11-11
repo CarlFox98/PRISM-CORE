@@ -1,0 +1,37 @@
+/* ============================================================
+   PRISM 2.8 KINDLING · now-playing widget theme
+   Loaded by the now-playing widget from Stream Manager
+   (http://localhost:5000/overlays/active/). No fonts imported here;
+   the widget page carries its own. Re-read every 60s.
+   A paper luggage tag with the album art as a record label punched
+   through it, and a twine progress line.
+   ============================================================ */
+:root{
+  --ink:#2B211C; --ink-soft:#6E5A4A;
+  --c1:#B4532A; --c2:#D99A3E; --c3:#4F6B45; --c4:#8E2C3A; --c5:#F6C35B;
+}
+html,body{ font-family:'Nunito','Segoe UI',sans-serif; }
+.wrap{ top:16px; left:14px; }
+.card{ width:500px; padding:0; border:0; border-radius:0; background:transparent;
+  -webkit-backdrop-filter:none; backdrop-filter:none; animation:rise .7s cubic-bezier(.2,.8,.2,1) both;
+  box-shadow:none; overflow:visible; filter:drop-shadow(0 6px 7px rgba(30,12,14,.45)); }
+.inner{ background:#F3E7CF; border-radius:0; padding:12px 30px 12px 14px; gap:16px;
+  clip-path:polygon(0 0,calc(100% - 26px) 0,100% 50%,calc(100% - 26px) 100%,0 100%); }
+.inner::after{ display:none; }
+.spark{ display:none; }
+/* the record: art in a dark ring with a cream spindle hole */
+.art{ width:70px; height:70px; border-radius:50%; box-shadow:0 0 0 5px #2B211C, 0 0 0 7px #D2BD95; animation:np-kd-spin 6s linear infinite; }
+@keyframes np-kd-spin{ to{ transform:rotate(360deg); } }
+.paused .art{ animation-play-state:paused; }
+.title{ font-family:'Fraunces',Georgia,serif; font-size:24px; font-weight:900; letter-spacing:0; color:var(--ink); text-shadow:none; }
+.artist{ font-family:'Fraunces',Georgia,serif; font-style:italic; font-size:20px; font-weight:600; color:var(--ink-soft); }
+.bar{ height:4px; border-radius:0; background:repeating-linear-gradient(90deg,#C9B08A 0 7px,#E6D5B3 7px 9px); }
+.fill{ border-radius:0; background:#B4532A; box-shadow:none; }
+.times{ font-family:'Nunito',sans-serif; font-weight:800; font-size:16px; color:#86725F; }
+.eq span{ width:5px; border-radius:0; background:#B4532A; box-shadow:none; }
+.eq span:nth-child(2){ background:#D99A3E; } .eq span:nth-child(3){ background:#4F6B45; } .eq span:nth-child(4){ background:#8E2C3A; }
+.connect{ border-radius:0; background:#F3E7CF; color:var(--ink); }
+.connect .cta{ font-family:'Fraunces',Georgia,serif; font-weight:900; font-size:22px; letter-spacing:0; }
+.connect .hint{ font-size:18px; color:var(--ink-soft); }
+.btn{ background:#B4532A; color:#F3E7CF; font-size:18px; font-weight:800; border-radius:4px; }
+@media (prefers-reduced-motion: reduce){ .art{ animation:none; } }

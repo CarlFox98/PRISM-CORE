@@ -1,0 +1,60 @@
+/* ============================================================
+   PRISM 2.8 KINDLING · shoutout card theme
+   Loaded by the shoutout card from /overlays/active/ so it follows the
+   active set. Only restyles; the show/hide transitions stay the card's.
+   Fonts come from the card page (prism-fonts.css carries every PRISM
+   family), so never @import here: this file is re-read every 60s.
+   A page from the den's field journal: ruled cream paper with a margin
+   line, the streamer's portrait pinned on with tape, their name in
+   Fraunces, and their clip held down like a photo.
+   ============================================================ */
+:root{
+  --ink:#2B211C; --ink-soft:#6E5A4A;
+  --c1:#B4532A; --c2:#D99A3E; --c3:#4F6B45; --c4:#F08A3C; --c5:#8E2C3A;
+  --paper:#F3E7CF; --shadow:rgba(30,12,14,0.5);
+}
+html,body{ font-family:'Nunito','Segoe UI',sans-serif; }
+
+.so{ --hex:circle(50% at 50% 50%);
+  width:1120px; padding:0; border:0; border-radius:4px; overflow:visible; animation:none;
+  background:
+    linear-gradient(90deg, transparent 0 92px, rgba(142,44,58,.45) 92px 94px, transparent 94px) ,
+    repeating-linear-gradient(180deg, transparent 0 41px, rgba(79,107,69,.20) 41px 43px),
+    var(--paper);
+  background-size:100% 100%, 100% 100%, 100% 100%;
+  -webkit-backdrop-filter:none; backdrop-filter:none;
+  box-shadow:0 2px 0 #D9C7A2, 0 4px 0 #BFA47C, 0 26px 40px var(--shadow); }
+.so::before{ content:""; position:absolute; left:470px; top:-16px; width:140px; height:38px; transform:rotate(-3deg); z-index:3;
+  background:repeating-linear-gradient(-45deg, rgba(217,154,62,.65) 0 9px, rgba(240,200,140,.65) 9px 18px);
+  clip-path:polygon(0 0,4% 18%,0 36%,4% 54%,0 72%,4% 90%,0 100%,100% 100%,96% 82%,100% 64%,96% 46%,100% 28%,96% 10%,100% 0); }
+.so-inner{ background:transparent; border-radius:4px; padding:32px 36px 34px; }
+
+.so-id{ width:380px; gap:8px; }
+.so-ava{ width:150px; height:150px; filter:drop-shadow(0 6px 6px rgba(30,12,14,.4)); }
+.so-ava::before{ background:#F3E7CF; animation:none; box-shadow:none; }
+.so-ava img, .so-ava-letter{ inset:8px; width:calc(100% - 16px); height:calc(100% - 16px); background:#D2BD95; }
+.so-ava-letter{ font-family:'Fraunces',Georgia,serif; font-weight:900; color:var(--ink); }
+
+/* eyebrow -> a strip of kraft paper with an inked label */
+.so-eyebrow{ padding:6px 26px; background:#C99A68; color:var(--ink); border-radius:0;
+  font-family:'Nunito',sans-serif; font-size:20px; font-weight:900; letter-spacing:3px; text-transform:uppercase; text-shadow:none; transform:rotate(-1.5deg);
+  clip-path:polygon(0 6%,3% 0,30% 4%,62% 0,97% 3%,100% 0,98% 40%,100% 70%,97% 100%,60% 96%,25% 100%,2% 97%,0 60%,2% 35%); }
+.so-eyebrow .dot{ display:none; }
+.so.live .so-eyebrow{ background:#F08A3C; color:#2B211C; }
+.so.raid .so-eyebrow{ background:#8E2C3A; color:#F3E7CF; }
+
+.so-name{ font-family:'Fraunces',Georgia,serif; font-size:58px; font-weight:900; line-height:1.05; letter-spacing:0;
+  background:none; -webkit-background-clip:border-box; background-clip:border-box; -webkit-text-fill-color:#2B211C; color:#2B211C;
+  filter:none; animation:none; }
+.so-handle{ font-family:'Nunito',sans-serif; font-size:22px; font-weight:900; color:var(--c1); letter-spacing:0; }
+.so-cat{ font-family:'Fraunces',Georgia,serif; font-style:italic; font-size:26px; font-weight:600; letter-spacing:0; color:var(--ink-soft); }
+.so-cat b{ font-style:normal; color:var(--ink); font-weight:900; }
+
+/* the clip: a photo held down with paper corners, a touch crooked */
+.so-clip{ border-radius:0; background:#2B211C; transform:rotate(1.2deg);
+  box-shadow:0 0 0 10px #FBF5E6, 0 0 0 11px rgba(0,0,0,.08), 0 14px 22px rgba(30,12,14,.4); }
+.so-clip .noclip{ font-family:'Fraunces',Georgia,serif; font-style:italic; font-size:26px; font-weight:600; letter-spacing:0; text-transform:none; color:#D2BD95;
+  background:#3A2E28; }
+
+.so-rail{ left:36px; right:36px; bottom:12px; height:6px; border-radius:0; background:rgba(169,123,78,.3); }
+.so-rail i{ border-radius:0; background:#B4532A; box-shadow:none; }

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>PRISM Kindling: Webcam Frame</title>
+<link rel="stylesheet" href="kindling.css">
+<style>
+/* Size the OBS browser source to your camera; the frame follows it.
+   A torn paper mat with the camera showing through, taped at the corners
+   like a photo pinned to the den wall. */
+html,body{ width:100%; height:100%; background:transparent; overflow:hidden; }
+.mat{ position:fixed; inset:10px 10px 34px 10px; background:var(--paper); clip-path:var(--deckle, none);
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask-composite:exclude; padding:14px; }
+.matwrap{ position:fixed; inset:0; filter:drop-shadow(0 6px 8px rgba(38,16,18,.45)); pointer-events:none; }
+.inner{ position:fixed; inset:24px 24px 48px 24px; border:2px dashed rgba(169,123,78,.55); pointer-events:none; }
+.washi.tl{ left:-12px; top:12px; --rot:-40deg; } .washi.tr{ right:-12px; top:12px; --rot:40deg; }
+.washi.br{ right:-14px; bottom:44px; --rot:-40deg; }
+.sprig{ position:fixed; right:150px; top:-4px; width:96px; height:70px; pointer-events:none; transform-origin:30% 0;
+  animation:k-sprig 7s ease-in-out infinite alternate; filter:drop-shadow(0 4px 3px rgba(38,16,18,.4)); }
+.sprig svg{ width:100%; height:100%; display:block; overflow:visible; }
+@keyframes k-sprig{ from{ transform:rotate(-3deg); } to{ transform:rotate(4deg); } }
+.name{ position:fixed; left:34px; bottom:4px; padding:8px 26px 9px; --rot:-1.5deg; transform:rotate(var(--rot)); }
+.name .plate{ font-family:var(--display); font-weight:900; font-size:28px; color:var(--ink); }
+body.demo{ background:#4E3150; }
+html.k-still .sprig{ animation:none; }
+@media (prefers-reduced-motion: reduce){ .sprig{ animation:none; } }
+</style>
+</head>
+<body>
+<div class="matwrap"><div class="mat deckle"></div></div>
+<div class="inner"></div>
+<i class="washi tl"></i><i class="washi tr green"></i><i class="washi br red"></i>
+<div class="sprig"><svg viewBox="0 0 96 70" aria-hidden="true">
+  <path d="M8 2 C30 18 52 30 90 40" fill="none" stroke="#6B4430" stroke-width="3"/>
+  <g transform="translate(34,20) rotate(30)"><polygon fill="#B4532A" points="0,-10 3,-4 9,-6 6,0 10,3 3,4 0,10 -3,4 -10,3 -6,0 -9,-6 -3,-4" transform="scale(1.6)"/></g>
+  <g transform="translate(62,40) rotate(70)"><polygon fill="#D99A3E" points="0,-10 5,-6 4,-1 7,2 3,6 0,10 -3,6 -7,2 -4,-1 -5,-6" transform="scale(1.5)"/></g>
+  <g transform="translate(84,36) rotate(-20)"><polygon fill="#8E2C3A" points="0,-11 6,-3 4,6 0,11 -4,6 -6,-3" transform="scale(1.2)"/></g>
+</svg></div>
+<div class="name paper deckle"><span class="plate js-name">NeoTheFox98</span></div>
+<script>if(new URLSearchParams(location.search).has('demo')) document.body.classList.add('demo');</script>
+<script src="kindling-scene.js"></script>
+<script src="../../core/prism-config.js"></script>
+<script src="../../core/prism-engine.js"></script>
+</body>
+</html>

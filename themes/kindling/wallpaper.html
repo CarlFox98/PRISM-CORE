@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>PRISM Kindling: Wallpaper</title>
+<link rel="stylesheet" href="kindling.css">
+<style>
+/* The whole diorama, living: the sky follows the clock (golden by day, dusk
+   in the evening, stars and moon at night), leaves drift, geese pass, and
+   the fox keeps watch from the middle of the ridge, clear of the webcam. */
+.stage{ --hills-y:600; --sun-x:760; --sun-y:600; --sun-size:440; --moon-x:1560; --moon-y:300; --moon-size:180;
+  --fox-x:1060; --fox-layer:3; --fox-scale:1.25; --fire-x:1300; --birch-from:60; --birch-to:420; --pines-at:1500; }
+.mark{ left:0; right:0; top:110px; text-align:center; z-index:8; font-family:var(--display); font-size:150px; font-weight:900; letter-spacing:2px;
+  color:rgba(243,231,207,.16); text-shadow:none; }
+.js-surge.surge{ animation:k-surge 1.4s ease-out; }
+@keyframes k-surge{ 0%{ transform:scale(1); } 30%{ transform:scale(1.08) rotate(-3deg); } 60%{ transform:scale(.98); } 100%{ transform:none; } }
+#wp-wins{ left:1500px; top:110px; display:flex; flex-direction:column; gap:14px; align-items:flex-end; width:380px; }
+#wp-wins .w{ position:relative; isolation:isolate; padding:12px 24px; color:var(--ink); font-size:24px; filter:drop-shadow(0 5px 6px var(--shadow));
+  opacity:0; transform:translateY(-30px) rotate(-6deg); transition:opacity .5s, transform .8s cubic-bezier(.2,1.4,.4,1); }
+#wp-wins .w::before{ content:""; position:absolute; inset:0; z-index:-1; background:var(--paper); clip-path:polygon(0 6%,3% 0,97% 4%,100% 0,98% 50%,100% 100%,40% 96%,2% 100%,0 55%); }
+#wp-wins .w:nth-child(even){ --r:1.5deg; } #wp-wins .w{ --r:-1.2deg; }
+#wp-wins .w.on{ opacity:1; transform:rotate(var(--r)); }
+#wp-quote{ left:760px; top:300px; width:600px; opacity:0; transition:opacity 1.2s; --rot:-1deg; transform:rotate(var(--rot)); }
+#wp-quote.on{ opacity:1; }
+#wp-quote .q{ display:block; font-family:var(--display); font-style:italic; font-size:34px; font-weight:600; line-height:1.3; color:var(--ink); }
+#wp-quote .by{ display:block; margin-top:10px; font-size:24px; color:var(--ink3); }
+#fx{ inset:0; pointer-events:none; z-index:200; }
+/* a redeem lands: a ring of paper confetti bursts from the centre */
+.ripple{ position:absolute; left:50%; top:46%; width:40px; height:40px; margin:-20px 0 0 -20px; border:6px dashed; border-radius:50%; opacity:.8;
+  animation:ripple 1.8s ease-out forwards; }
+@keyframes ripple{ to{ transform:scale(14) rotate(40deg); opacity:0; } }
+.spark{ position:absolute; left:50%; top:46%; width:16px; height:10px; background:currentColor; animation:spark 1.8s cubic-bezier(.2,.7,.4,1) forwards; }
+@keyframes spark{ to{ transform:translate(var(--dx),var(--dy)) rotate(540deg) scale(.6); opacity:0; } }
+#season{ display:none; }
+</style>
+</head>
+<body>
+<div class="stage" data-kindle="clouds hills birches pines fox leaves geese" data-seed="99">
+  <div class="mark js-name">NeoTheFox98</div>
+  <div id="wp-quote" class="paper deckle"></div>
+  <div id="wp-wins"></div>
+  <div id="season"></div>
+  <div id="fx"></div>
+</div>
+<script>
+/* pick the sky from the clock before the scenery is built (re-picked on load
+   only: a wallpaper that rebuilt itself mid-stream would jump) */
+(function(){
+  var s = document.querySelector('.stage'), h = new Date().getHours(), q = new URLSearchParams(location.search).get('sky');
+  var sky = q || (h >= 7 && h < 16 ? 'golden' : h >= 16 && h < 19 ? 'dusk' : 'night');
+  s.setAttribute('data-sky', sky);
+  s.setAttribute('data-kindle', s.getAttribute('data-kindle') + (sky === 'night' ? ' moon stars fire' : sky === 'dusk' ? ' sun stars' : ' sun'));
+})();
+</script>
+<script>window.PRISM_WALLPAPER = { tint:{ wheel:'#D99A3E', coinflip:'#F6C35B', slots:'#B4532A', hype:'#8E2C3A' }, fallbackTint:'#F3E7CF', seasonCount:0 };</script>
+<script src="kindling-scene.js"></script>
+<script>/* the sun (or moon) bobs on every redeem */ document.querySelectorAll('.k-sun,.k-moon,.k-fox').forEach(function(e){ e.classList.add('js-surge'); });</script>
+<script src="../../core/prism-config.js"></script>
+<script src="../../core/prism-engine.js"></script>
+<script src="../../core/prism-wallpaper.js"></script>
+</body>
+</html>

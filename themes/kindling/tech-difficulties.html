@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>PRISM Kindling: Technical Difficulties</title>
+<link rel="stylesheet" href="kindling.css">
+<style>
+/* A November gale. Leaves going sideways, something in the den tipped over,
+   and the checklist is pinned to the twine so nothing else blows away. */
+.stage{ --hills-y:660; --birch-from:70; --birch-to:600; --pines-at:1780; }
+.main{ left:800px; top:96px; width:1060px; display:flex; flex-direction:column; gap:22px; align-items:flex-start; }
+.main .title{ font-size:140px; }
+/* the title has been knocked crooked by the wind, and shivers in the gusts */
+.main .title.land{ --rot:-1.5deg; animation:k-land 1s cubic-bezier(.2,.9,.3,1.25) backwards, k-gust 6s ease-in-out 1.6s infinite; transform-origin:10% 90%; }
+@keyframes k-gust{ 0%,70%,100%{ transform:rotate(-1.5deg); } 76%{ transform:rotate(-2.6deg) translateX(-4px); } 82%{ transform:rotate(-1deg); } 88%{ transform:rotate(-1.9deg); } }
+.main .lede{ max-width:980px; }
+.tiles{ left:820px; top:590px; display:flex; gap:22px; align-items:flex-start; }
+.tiles .twine{ position:absolute; left:-50px; right:-40px; top:-24px; transform:rotate(-1deg); }
+.icon-item{ width:170px; height:196px; padding:54px 10px 16px; gap:6px; --string:34px; }
+.icon-item:nth-of-type(odd){ --rot:-2deg; } .icon-item:nth-of-type(even){ --rot:1.6deg; }
+/* the wind keeps the tags swaying on their strings */
+.icon-item{ animation:k-tagsway 4.5s ease-in-out infinite; }
+.icon-item:nth-of-type(2){ animation-delay:-1s; } .icon-item:nth-of-type(3){ animation-delay:-2.1s; } .icon-item:nth-of-type(4){ animation-delay:-3s; } .icon-item:nth-of-type(5){ animation-delay:-3.7s; }
+@keyframes k-tagsway{ 0%,100%{ transform:rotate(var(--rot)); } 50%{ transform:rotate(calc(var(--rot) + 3deg)); } }
+.icon-item svg{ width:46px; height:46px; fill:none; stroke:var(--ink2); stroke-width:3.2; stroke-linecap:round; stroke-linejoin:round; }
+.icon-label{ font-family:var(--body); font-size:22px; font-weight:900; letter-spacing:2px; text-transform:uppercase; color:var(--ink); }
+.icon-check{ font-family:var(--display); font-style:italic; font-size:24px; font-weight:600; color:var(--ink3); min-height:30px; text-transform:lowercase; }
+.icon-check:empty::before{ content:"…"; }
+/* results arrive as ink stamps: spruce for ok, rust for a wobble, cranberry for broken */
+.icon-item.state-ok::before{ background:#E3EBD5; } .icon-item.state-ok svg{ stroke:var(--spruce); } .icon-item.state-ok .icon-check{ color:var(--spruce); font-style:normal; font-weight:900; }
+.icon-item.state-warn::before{ background:#F6DFB8; } .icon-item.state-warn svg{ stroke:var(--rust); } .icon-item.state-warn .icon-check{ color:var(--rust); font-style:normal; font-weight:900; }
+.icon-item.state-error::before{ background:#F0CFC8; } .icon-item.state-error svg{ stroke:var(--cran); } .icon-item.state-error .icon-check{ color:var(--cran); font-style:normal; font-weight:900; }
+.status{ left:1290px; top:858px; display:flex; align-items:center; gap:14px; padding:12px 28px 12px 14px; font-size:24px; font-weight:800; --rot:-1deg; transform:rotate(var(--rot)); }
+.status .mini{ width:60px; height:60px; border-radius:50%; overflow:hidden; box-shadow:0 0 0 3px var(--paper2); }
+.status .mini img{ width:100%; height:100%; object-fit:cover; display:block; background:var(--paper3); }
+#statusText{ text-transform:lowercase; color:var(--ink); }
+.status-dot{ width:18px; height:18px; border-radius:50%; background:var(--ink3); }
+.status-dot.live{ background:var(--moss); } .status-dot.offline{ background:var(--cran); } .status-dot.error{ background:var(--ember); }
+#backAnnouncement{ inset:0; z-index:300; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:26px;
+  background:rgba(58,42,48,.86); opacity:0; pointer-events:none; transition:opacity .6s; }
+#backAnnouncement.visible{ opacity:1; }
+#backAnnouncement .title{ font-size:190px; }
+#backAnnouncement.visible .title{ animation:k-land .9s cubic-bezier(.2,1.5,.4,1) backwards; }
+@media (prefers-reduced-motion: reduce){ .icon-item, .main .title.land{ animation:none !important; } }
+html.k-still .icon-item, html.k-still .main .title.land{ animation:none !important; }
+</style>
+</head>
+<body>
+<div class="stage" data-kindle="clouds hills birches pines wind" data-sky="storm" data-seed="66">
+  <div class="main">
+    <div class="kraft cran land">uh oh · a gust of wind</div>
+    <div class="title land d1">Blown Off<br>Course</div>
+    <div class="lede land d2">Something tipped over in the den. Setting it right, hang tight by the fire.</div>
+  </div>
+  <div class="tiles land d3">
+    <div class="twine"></div>
+    <div class="ltag icon-item" id="itemPc"><span class="string"></span><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="8" width="38" height="26" rx="5"/><path d="M18 40h12M24 34v6"/></svg><span class="icon-label">pc link</span><span class="icon-check"></span></div>
+    <div class="ltag icon-item" id="itemOverlay"><span class="string"></span><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="8" width="38" height="32" rx="6"/><path d="M5 17h38M11 12.5h.01M16 12.5h.01"/></svg><span class="icon-label">overlay</span><span class="icon-check"></span></div>
+    <div class="ltag icon-item" id="itemGame"><span class="string"></span><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="15" width="40" height="20" rx="10"/><path d="M13 21v8M9 25h8M31 23h.01M36 27h.01"/></svg><span class="icon-label">game</span><span class="icon-check"></span></div>
+    <div class="ltag icon-item" id="itemAudio"><span class="string"></span><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="18" y="5" width="12" height="22" rx="6"/><path d="M11 22a13 13 0 0 0 26 0M24 35v8M17 43h14"/></svg><span class="icon-label">audio</span><span class="icon-check"></span></div>
+    <div class="ltag icon-item" id="itemPower"><span class="string"></span><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6v16"/><path d="M14 12a14 14 0 1 0 20 0"/></svg><span class="icon-label">power</span><span class="icon-check"></span></div>
+  </div>
+  <div class="status paper deckle land d4"><span class="mini"><img class="js-avatar" alt="NeoTheFox98"></span><span class="status-dot" id="statusDot"></span><span id="statusText">checking…</span></div>
+  <div id="backAnnouncement" role="status">
+    <div class="kraft fire">the wind died down</div>
+    <div class="title">Back on Course!</div>
+    <div class="lede">Resuming the stream…</div>
+  </div>
+</div>
+<script src="kindling-scene.js"></script>
+<script src="../../core/prism-config.js"></script>
+<script src="../../core/prism-engine.js"></script>
+<script src="../../core/prism-techcheck.js"></script>
+</body></html>

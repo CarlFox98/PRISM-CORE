@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>PRISM Kindling: Be Right Back</title>
+<link rel="stylesheet" href="kindling.css">
+<style>
+/* Dusk. The fire is lit and the mug is still steaming, but the fox's spot
+   is empty: it has gone for more firewood. Only its paw prints remain. */
+.stage{ --hills-y:620; --moon-x:1436; --moon-y:168; --moon-size:84; --fire-x:1290; --mug-x:1460;
+  --birch-from:70; --birch-to:600; --pines-at:1760; }
+.main{ left:800px; top:100px; width:680px; display:flex; flex-direction:column; gap:22px; align-items:flex-start; }
+.latest{ margin-top:16px; --rot:-1.2deg; display:flex; flex-direction:column; gap:2px; min-width:400px; padding:22px 34px 24px; }
+.latest .who-name{ font-family:var(--display); font-size:52px; font-weight:900; line-height:1.05; color:var(--ink); white-space:nowrap; }
+.latest .washi{ left:-30px; top:-8px; --rot:-24deg; width:110px; }
+.who{ left:1500px; top:66px; width:340px; display:flex; flex-direction:column; align-items:center; gap:14px; }
+.who .frame{ width:300px; height:300px; }
+.who .nametag{ margin-top:-30px; z-index:2; }
+.signs{ left:1530px; top:520px; }
+.chan{ left:1520px; top:822px; --rot:1deg; padding:12px 26px; }
+.chan .plate{ font-family:var(--display); font-weight:900; font-size:28px; color:var(--ink); }
+.chan .plate span{ color:var(--rust); }
+/* paw prints leading off the near ridge, fading as they go */
+.prints{ left:0; top:0; width:1920px; height:1080px; z-index:58; pointer-events:none; }
+.prints svg{ position:absolute; width:30px; height:30px; fill:#5A5A44; opacity:var(--o); }
+</style>
+</head>
+<body>
+<div class="stage" data-kindle="moon stars clouds hills birches pines fire mug leaves geese" data-sky="dusk" data-seed="7">
+  <div class="prints" aria-hidden="true"></div>
+  <div class="main">
+    <div class="kraft land">gone to fetch more firewood</div>
+    <div class="title land d1">Be Right<br>Back</div>
+    <div class="lede land d2 js-game-wrap" hidden>Still by the fire with <b class="js-game"></b></div>
+    <div class="latest paper deckle land d3 js-latest-wrap" hidden><i class="washi green"></i><span class="label">newest in the pack</span><div class="who-name js-latest"></div></div>
+  </div>
+  <div class="who land d2">
+    <div class="frame"><div class="mat paper deckle round"></div><img class="js-avatar" alt="NeoTheFox98"><i class="washi a"></i><i class="washi b green"></i></div>
+    <div class="nametag paper deckle"><span class="plate js-name">NeoTheFox98</span></div>
+    <div class="credit">art · Yushy_Norev</div>
+  </div>
+  <div class="signs socials post" data-prism-socials></div>
+  <div class="chan paper deckle land d5"><span class="plate">twitch.tv/<span class="js-name">NeoTheFox98</span></span></div>
+</div>
+<script>
+/* paw prints from the empty log by the fire, off into the birches */
+(function(){
+  var host = document.querySelector('.prints'), P = '<ellipse cx="14" cy="26" rx="7" ry="9"/><ellipse cx="26" cy="14" rx="7" ry="9"/><ellipse cx="40" cy="14" rx="7" ry="9"/><ellipse cx="52" cy="26" rx="7" ry="9"/><path d="M32 30c-10 0-18 10-18 18 0 7 6 10 12 8 3-1 4-2 6-2s3 1 6 2c6 2 12-1 12-8 0-8-8-18-18-18z"/>';
+  [[1150,962,.55],[1100,980,.45],[1050,996,.36],[1000,1014,.27],[950,1030,.18]].forEach(function(p, i){
+    var s = document.createElementNS('http://www.w3.org/2000/svg','svg');
+    s.setAttribute('viewBox','0 0 64 64'); s.innerHTML = P;
+    s.style.cssText = 'left:' + p[0] + 'px;top:' + (p[1] + (i % 2 ? 8 : -8)) + 'px;transform:rotate(-112deg) scaleY(.7);--o:' + p[2];
+    host.appendChild(s);
+  });
+})();
+</script>
+<script src="kindling-scene.js"></script>
+<script src="../../core/prism-config.js"></script>
+<script src="../../core/prism-engine.js"></script>
+</body></html>

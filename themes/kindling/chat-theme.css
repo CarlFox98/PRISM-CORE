@@ -1,0 +1,71 @@
+/* ============================================================
+   PRISM 2.8 KINDLING chat skin
+   Colour, shape and entry motion only. Fonts come from the chat page
+   (it loads /overlays/PRISM/fonts/prism-fonts.css), so never @import
+   here: this file is re-read every 60s.
+   Each message is a torn slip of cream paper with ink lettering. A
+   Twitch colour behind or as text is unreadable on paper half the time,
+   so the chatter's colour lives on a strip of tape beside their name.
+   ============================================================ */
+:root{
+  --pc-ink:#2B211C;
+  --pc-dim:#7A6656;
+  --pc-panel:#F3E7CF;
+  --pc-accent:#B4532A;
+  --pc-hot:#8E2C3A;
+  --pc-shadow:rgba(30,12,14,0.45);
+}
+html, body{ font-family:'Nunito', 'Segoe UI', sans-serif; font-weight:700 }
+
+.pc-item{ filter:drop-shadow(0 5px 6px var(--pc-shadow)) drop-shadow(0 1px 1px rgba(30,12,14,.3)) }
+.pc-inner{
+  border:0;
+  background:var(--pc-panel);
+  padding:10px 18px 12px;
+  clip-path:polygon(0 4px,3% 0,22% 3px,48% 0,71% 2px,97% 0,100% 3px,99.6% 40%,100% 72%,99.4% 100%,64% calc(100% - 3px),35% 100%,8% calc(100% - 2px),0 100%,.5% 62%);
+}
+html[data-align="right"] .pc-inner{ border:0 }
+
+.pc-name{
+  font-family:'Fraunces', Georgia, serif;
+  font-weight:900;
+  color:#2B211C;
+  letter-spacing:0;
+}
+/* the chatter's colour: a strip of tape */
+.pc-name::before{
+  content:""; display:inline-block; width:12px; height:24px; margin-right:10px; vertical-align:-3px;
+  background:var(--user-color, var(--pc-accent)); opacity:.85; transform:rotate(-8deg);
+  clip-path:polygon(0 8%,30% 0,60% 6%,100% 0,100% 92%,70% 100%,35% 94%,0 100%);
+}
+html[data-align="right"] .pc-name::before{ margin-right:0; margin-left:10px }
+html[data-align="right"] .pc-name{ display:inline-flex; flex-direction:row-reverse; align-items:center }
+.pc-badge{ border-radius:3px }
+.pc-reply{ color:var(--pc-dim); font-family:'Fraunces', Georgia, serif; font-style:italic; font-weight:600 }
+/* /me is italic; the colour stays on the tape so paper keeps its contrast */
+.pc-action .pc-body{ color:#2B211C }
+
+.pc-newest .pc-inner{ background:#FBF1DC }
+.pc-mention .pc-inner{ background:#F6DFB8; box-shadow:inset 0 0 0 3px #F6DFB8, inset 0 0 0 5px rgba(142,44,58,.6) }
+.pc-first .pc-name::after{ content:"first!"; display:inline-block; margin-left:10px; padding:0 8px; border:2px solid #4F6B45; border-radius:4px;
+  font-family:'Nunito', sans-serif; font-weight:900; font-size:.6em; letter-spacing:2px; text-transform:uppercase; color:#4F6B45; transform:rotate(-4deg); vertical-align:2px }
+.pc-cheer .pc-body{ color:#8A4A10 }
+.pc-at{ color:#B4532A }
+
+/* slips drop in like paper landing */
+.pc-item{ animation:pc-kd-land .6s cubic-bezier(.2,.9,.3,1.2) backwards }
+@keyframes pc-kd-land{
+  from{ opacity:0; transform:translateY(-18px) rotate(-3deg) }
+  to  { opacity:1; transform:none }
+}
+@media (prefers-reduced-motion: reduce){ .pc-item{ animation:none } }
+
+/* sub / gift / raid / cheer cards: kraft paper with an inked stamp line */
+.pc-event .pc-inner{ background:#D6AE7E }
+.pc-ev-sub, .pc-ev-resub{ --pc-ev:#4F6B45 }
+.pc-ev-gift, .pc-ev-giftbomb{ --pc-ev:#5A3756 }
+.pc-ev-raid{ --pc-ev:#8E2C3A }
+.pc-ev-cheer{ --pc-ev:#B4532A }
+.pc-event-line{ display:inline-block; padding:2px 14px; margin:4px 0 6px; border:3px solid var(--pc-ev, #B4532A); border-radius:6px;
+  color:var(--pc-ev, #B4532A); font-family:'Nunito', sans-serif; font-weight:900; letter-spacing:2px; text-transform:uppercase; font-size:24px;
+  transform:rotate(-1.5deg) }
