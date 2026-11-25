@@ -3,6 +3,43 @@
 All notable changes to PRISM. Loosely follows [Keep a Changelog](https://keepachangelog.com)
 and [Semantic Versioning](https://semver.org).
 
+## [2.9.1] - 2026-11-24
+
+Kindling refinement and performance pass.
+
+### Fixed
+- **Tech Difficulties no longer burns the main thread.** The gusting "Blown
+  Off Course" title started its loop while the page was still settling (web
+  fonts swapping in, its entrance still running), so Chrome left it on the
+  main thread for good: 30-50 ms of style work every second, all stream long.
+  `kindling-scene.js` now pauses and resumes every endless loop in the same
+  frame once the page has settled (and after each wallpaper sky change), which
+  makes Chrome hand it to the compositor without moving it a frame. Measured
+  with the new `scripts/perf-kindling.mjs`: 29-55 down to ~1.6 ms/s.
+- **No more bark marks floating under the birches.** The last lenticel on a
+  trunk could be cut past its foot and showed on the ground below it (every
+  scenery scene). The trees keep their exact cut.
+- **Starting Soon: the game name reads again.** "Stardew Valley" sat on the
+  brightest part of the sun; the sun now sets lower and to the right, behind
+  the fox's head, and the lede is on clear sky.
+- **Stream Ending: the sleeping fox no longer lies on the campfire logs.** It
+  is curled up beside them.
+- **A failed avatar shows an empty mat, never the browser's broken-image
+  icon** (it showed on the Tech Difficulties status chip).
+
+### Changed
+- **The wallpaper's name is cut card now**, in the set's title lettering,
+  instead of a 16% veil that read muddy over the banded sky and let clouds
+  show through. The birches moved left to clear it.
+
+### Tests
+- `test-kindling.mjs` (71 checks, was 58): bark marks stay on their trunks,
+  the game name clears the sun, the sleeping fox clears the fire, and a failed
+  avatar stays hidden. All four fail against 2.9.0.
+- `scripts/perf-kindling.mjs` (dev tool): per scene, paints, raster and style
+  work per second while nothing happens. `SECS=`, `CSS=` (inject a style to
+  try a fix), `--shots DIR`.
+
 ## [2.9.0] - 2026-11-11
 
 Kindling, made in Blender: a real paper fox and a paper stinger transition.

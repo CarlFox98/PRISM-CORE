@@ -31,6 +31,8 @@
 html,body{ width:1920px; height:1080px; overflow:hidden; background:#5A3756; color:var(--ink);
   font-family:var(--body); font-weight:700; -webkit-font-smoothing:antialiased; }
 [hidden]{ display:none !important; }
+/* a failed image keeps its box (the mat behind it shows) but never the broken-image icon */
+img.k-broken{ visibility:hidden; }
 button{ font:inherit; color:inherit; }
 
 /* ---------- stage ---------- */

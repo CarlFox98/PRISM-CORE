@@ -139,6 +139,39 @@ for (const scene of SCENES) {
     ok(fox && fox.running === 2, 'and it plays (columns and rows both stepping)');
   }
 
+  // birch bark marks stay on the trunk: the tree svg overflows (for the
+  // branches), so a mark cut past the trunk's foot floated on the ground
+  const stray = await page.evaluate(() => {
+    let n = 0;
+    for (const svg of document.querySelectorAll('.k-birch svg')) {
+      const h = svg.viewBox.baseVal.height;
+      for (const m of svg.querySelectorAll('.mk > *')) { const b = m.getBBox(); if (b.y + b.height > h - 13) n++; }
+    }
+    return n;
+  });
+  ok(!stray, 'no birch bark marks below the foot of a trunk' + (stray ? ` (${stray} stray)` : ''));
+
+  // composition: the game name reads on clear sky, not on the sun's face
+  if (scene === 'starting-soon') {
+    const onSun = await page.evaluate(() => {
+      const s = document.querySelector('.k-sun'), g = document.querySelector('.js-game');
+      if (!s || !g) return 'missing';
+      const c = s.getBoundingClientRect(), r = g.getBoundingClientRect();
+      const cx = c.left + c.width / 2, cy = c.top + c.height / 2, rad = c.width / 2;
+      const nx = Math.max(r.left, Math.min(cx, r.right)), ny = Math.max(r.top, Math.min(cy, r.bottom));
+      return Math.hypot(nx - cx, ny - cy) < rad ? 'overlaps' : '';
+    });
+    ok(!onSun, 'the game name is clear of the sun disc' + (onSun ? ` (${onSun})` : ''));
+  }
+  // the sleeping fox lies beside the campfire, not on its logs
+  if (scene === 'stream-ending') {
+    const gap = await page.evaluate(() => {
+      const f = document.querySelector('.k-fox'), l = document.querySelector('.k-fire .logs');
+      return f && l ? f.getBoundingClientRect().left - l.getBoundingClientRect().right : null;
+    });
+    ok(gap !== null && gap >= 0, `the sleeping fox is clear of the fire (gap ${gap === null ? '?' : Math.round(gap)}px)`);
+  }
+
   if (STANDBY.has(scene)) {
     await page.evaluate(n => {
       document.querySelectorAll('.js-latest').forEach(e => { e.textContent = n; });
@@ -182,6 +215,28 @@ console.log('\nwallpaper.html sky change');
   ok(nightFox.length === 1 && nightFox[0] === 'fox-sit-night.webp', 'and the fox swapped to its firelit sprite (' + nightFox.join(', ') + ')');
   ok(new Set(after.ids).size === after.ids.length, 'no duplicate ids after the crossfade');
   ok(!errors.length, 'no page errors');
+  await page.close();
+}
+
+// an avatar that fails to load shows the empty mat, never a broken-image icon
+console.log('\nbroken avatar');
+{
+  const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
+  await page.route('**/*', route => {
+    const u = route.request().url();
+    if (u.startsWith(BASE) && !u.includes('/api/')) return route.continue();
+    if (u.includes('/api/')) return route.fulfill({ status: 200, contentType: 'application/json', body: '{}' });
+    if (u.includes('decapi.me') && !u.includes('followcount') && !u.includes('/game')) return route.fulfill({ status: 200, body: 'https://example.test/gone.png' });
+    if (u.includes('gone.png')) return route.fulfill({ status: 404, body: '' });
+    return route.fulfill({ status: 200, body: '1' });
+  });
+  await page.goto(BASE + 'tech-difficulties.html');
+  await page.waitForTimeout(2600);
+  const shown = await page.evaluate(() => [...document.querySelectorAll('img.js-avatar')]
+    .filter(i => i.getAttribute('src') && !i.naturalWidth && getComputedStyle(i).visibility !== 'hidden').length);
+  const failed = await page.evaluate(() => [...document.querySelectorAll('img.js-avatar')].filter(i => i.getAttribute('src') && !i.naturalWidth).length);
+  ok(failed > 0, `the avatar really failed in this check (${failed})`);
+  ok(!shown, 'a failed avatar is hidden, so no broken-image icon shows');
   await page.close();
 }
 

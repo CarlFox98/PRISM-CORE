@@ -9,9 +9,13 @@
    in the evening, stars and moon at night), leaves drift, geese pass, and
    the fox keeps watch from the middle of the ridge, clear of the webcam. */
 .stage{ --hills-y:600; --sun-x:760; --sun-y:600; --sun-size:440; --moon-x:1560; --moon-y:300; --moon-size:180;
-  --fox-x:1060; --fox-layer:3; --fox-scale:1.25; --fire-x:1300; --birch-from:60; --birch-to:420; --pines-at:1500; }
-.mark{ left:0; right:0; top:110px; text-align:center; z-index:8; font-family:var(--display); font-size:150px; font-weight:900; letter-spacing:2px;
-  color:rgba(243,231,207,.16); text-shadow:none; }
+  --fox-x:1060; --fox-layer:3; --fox-scale:1.25; --fire-x:1300; --birch-from:60; --birch-to:340; --pines-at:1500; }
+/* the name in the set's cut card-stock letters (the .title treatment), a size
+   down so it stays a signature, not a headline. It was a 16% veil, which read
+   muddy over the banded sky; any flat sky colour fights the bands instead.
+   Sits in the clear sky between the birches and the moon / win cards. */
+.mark{ left:0; right:0; top:96px; text-align:center; z-index:8; font-family:var(--display); font-size:112px; font-weight:900; letter-spacing:1px;
+  color:var(--paper); text-shadow:0 2px 0 #E2CFA8, 0 4px 0 #BFA47C, 0 10px 14px rgba(36,12,18,.4); }
 .js-surge.surge{ animation:k-surge 1.4s ease-out; }
 @keyframes k-surge{ 0%{ transform:scale(1); } 30%{ transform:scale(1.08) rotate(-3deg); } 60%{ transform:scale(.98); } 100%{ transform:none; } }
 #wp-wins{ left:1500px; top:110px; display:flex; flex-direction:column; gap:14px; align-items:flex-end; width:380px; }

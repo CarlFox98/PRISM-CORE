@@ -80,6 +80,36 @@
     Array.prototype.forEach.call(document.querySelectorAll('.deckle'), function(el){ ro.observe(el); });
   }
 
+  /* ---- hand the endless loops to the compositor ----
+     Chrome decides once, when an animation starts, whether the compositor can
+     run it. A loop that starts while the page is still settling (web fonts
+     swapping in, an entrance still running on the same element) can be left
+     on the main thread for good: Tech Difficulties' gusting title cost
+     ~30-50ms of style work every second that way, all stream long
+     (scripts/perf-kindling.mjs). Pausing and resuming in the same frame makes
+     Chrome decide again without moving the animation a single frame. Only
+     infinite loops: entrances and swings are short and end on their own. */
+  function rehome(){
+    if(!document.getAnimations) return;
+    document.getAnimations().forEach(function(a){
+      var t = a.effect && a.effect.getTiming && a.effect.getTiming();
+      if(t && t.iterations === Infinity && a.playState === 'running'){ a.pause(); a.play(); }
+    });
+  }
+  if(!still){
+    var settled = function(){ setTimeout(rehome, 2600); };   /* after the last .land (d6 = .85s + 1s) */
+    if(document.readyState === 'complete') settled(); else window.addEventListener('load', settled);
+    if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ setTimeout(rehome, 2600); });
+  }
+
+  /* ---- an image that fails (avatar service down, a dead link) shows an
+     empty mat, never the browser's broken-image icon. Capture phase: error
+     and load don't bubble. A later successful load clears it. ---- */
+  document.addEventListener('error', function(e){ if(e.target && e.target.tagName === 'IMG') e.target.classList.add('k-broken'); }, true);
+  document.addEventListener('load', function(e){ if(e.target && e.target.tagName === 'IMG') e.target.classList.remove('k-broken'); }, true);
+  /* any that already failed before this script ran */
+  Array.prototype.forEach.call(document.images, function(im){ if(im.getAttribute('src') && im.complete && !im.naturalWidth) im.classList.add('k-broken'); });
+
   /* ---- numbers that change: the tag they hang on gives a little swing ---- */
   if(!still && window.MutationObserver){
     Array.prototype.forEach.call(document.querySelectorAll('.js-roll'), function(el){
@@ -280,11 +310,14 @@
     var marks = '', y0 = 0;
     while(y0 < ht){
       y0 += r(14, 46);
-      var mw = r(0.25, 0.7) * w, edge = rnd() < 0.5;
-      marks += '<rect x="' + (edge ? 0 : w - mw).toFixed(1) + '" y="' + y0.toFixed(1) + '" width="' + mw.toFixed(1) + '" height="' + r(2, 3.6 + y0 / ht * 3).toFixed(1) + '"/>';
+      /* the svg overflows (for the branches), so a mark past the foot of the
+         trunk would float on the ground below it. Still draw the same random
+         numbers, so every tree after this one keeps its cut. */
+      var mw = r(0.25, 0.7) * w, edge = rnd() < 0.5, mh = r(2, 3.6 + y0 / ht * 3);
+      if(y0 + mh < ht - 14) marks += '<rect x="' + (edge ? 0 : w - mw).toFixed(1) + '" y="' + y0.toFixed(1) + '" width="' + mw.toFixed(1) + '" height="' + mh.toFixed(1) + '"/>';
       if(rnd() < 0.14){
         var cx = w * r(0.3, 0.7), cy = y0 + 10;
-        marks += '<polygon points="' + pt(cx - w * 0.28, cy - 7) + ' ' + pt(cx, cy + 3) + ' ' + pt(cx + w * 0.28, cy - 7) + ' ' + pt(cx, cy - 1) + '"/>';
+        if(cy + 3 < ht - 14) marks += '<polygon points="' + pt(cx - w * 0.28, cy - 7) + ' ' + pt(cx, cy + 3) + ' ' + pt(cx + w * 0.28, cy - 7) + ' ' + pt(cx, cy - 1) + '"/>';
       }
     }
     var br = '';
@@ -456,7 +489,7 @@
        clouds' and leaves' own drift instead of adding to it */
     nodes.forEach(function(n){ if(n.animate) n.animate([{ opacity:0 }, { opacity:1 }], { duration:3000, easing:'ease-in-out' }); });
     stage.insertBefore(frag, old[old.length - 1].nextSibling);
-    setTimeout(function(){ old.forEach(function(n){ n.remove(); }); }, 3200);
+    setTimeout(function(){ old.forEach(function(n){ n.remove(); }); rehome(); }, 3200);
   } else {
     old.forEach(function(n){ n.remove(); });
     stage.insertBefore(frag, stage.firstChild);
