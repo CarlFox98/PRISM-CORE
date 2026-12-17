@@ -21,15 +21,22 @@ Manager dashboard (Overview → Overlay Scene Set):
 ## Repository layout
 
 ```
-core/      prism-config.js, prism-engine.js, shared scene modules, holo css
-chat/      the chat overlay page (renderer + base css live in core/)
-themes/    2.0 sets: signal/, soft/, haunt/, kindling/ (scenes + theme css + chat skin)
-scenes/    the 1.x holo scenes             panels/   standalone Twitch info panels
-widgets/   now-playing + shoutout overlays data/     follower list, secrets example
-fonts/     vendored woff2 + aggregator     tools/    .bat/.sh launchers
-scripts/   python/node tooling             docs/     README, CHANGELOG, LICENSE
-branding/  banners                     blender/  Kindling's fox + stinger, built by script
-stingers/  OBS stinger transitions (video)
+core/           prism-config.js, prism-engine.js, shared scene modules, holo css
+chat/           the chat overlay page (renderer + base css live in core/)
+themes/         2.0 sets: signal/, soft/, haunt/, kindling/ (scenes + theme css + chat skin)
+scenes/         the 1.x holo scenes
+panels/         standalone Twitch info panels
+twitch-panels/  rendered images for the Twitch "About" panels
+widgets/        now-playing + shoutout overlays
+data/           follower list, secrets example
+fonts/          vendored woff2 + aggregator
+scripts/        python/node tooling and tests
+tools/          .bat/.sh launchers
+blender/        Kindling's fox + stinger, built by script
+stingers/       OBS stinger transitions (video)
+branding/       banners
+docs/           README, CHANGELOG, LICENSE
+.githooks/      pre-commit secret scan (see Development)
 ```
 
 > The shoutout **service** (the Python half) now lives in
