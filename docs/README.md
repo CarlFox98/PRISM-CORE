@@ -21,15 +21,21 @@ Manager dashboard (Overview → Overlay Scene Set):
 ## Repository layout
 
 ```
-core/      prism-config.js, prism-engine.js, shared scene modules, holo css
-chat/      the chat overlay page (renderer + base css live in core/)
-themes/    2.0 sets: signal/, soft/, haunt/, kindling/ (scenes + theme css + chat skin)
-scenes/    the 1.x holo scenes             panels/   standalone Twitch info panels
-widgets/   now-playing + shoutout overlays data/     follower list, secrets example
-fonts/     vendored woff2 + aggregator     tools/    .bat/.sh launchers
-scripts/   python/node tooling             docs/     README, CHANGELOG, LICENSE
-branding/  banners                     blender/  Kindling's fox + stinger, built by script
-stingers/  OBS stinger transitions (video)
+core/           prism-config.js, prism-engine.js, shared scene modules, holo css
+chat/           the chat overlay page (renderer + base css live in core/)
+themes/         2.0 sets: signal/, soft/, haunt/, kindling/ (scenes + theme css + chat skin)
+scenes/         the 1.x holo scenes
+panels/         standalone Twitch info panels
+widgets/        now-playing + shoutout overlays
+data/           follower list, secrets example
+fonts/          vendored woff2 + aggregator
+scripts/        python/node tooling and tests
+tools/          .bat/.sh launchers
+blender/        Kindling's fox + stinger, built by script
+stingers/       OBS stinger transitions (video)
+branding/       banners
+docs/           README, CHANGELOG (LICENSE is at the repo root)
+.githooks/      pre-commit secret scan (see Development)
 ```
 
 > The shoutout **service** (the Python half) now lives in
@@ -241,7 +247,13 @@ Shared scene modules in `core/` (used by the 2.0 sets): `prism-countdown.js`,
 
 `prism-about.html` · `prism-rules.html` · `prism-schedule.html` ·
 `prism-setup.html` · `prism-faq.html`
-PNG exports for Twitch upload live in `twitch-panels/`.
+
+These long-form panels are not what is on the channel now. The live About
+panels are eight 320x100 header images (Socials, Discord, About Me, My
+Schedule, Rules, My Setup, Support Me, Special Thanks) with the text in
+each panel's description; they are managed on Twitch, not in this repo.
+The old PNG exports (`twitch-panels/`) were removed in a December 2026
+tidy-up; they are still in git history.
 
 ## Widgets: `widgets/`
 
@@ -388,5 +400,5 @@ read-only apart from that housekeeping: it never pulls, pushes, or edits code.
 
 ## License
 
-Released under the [MIT License](LICENSE) © 2026 NeoTheFox98 (CarlFox98). Fork
+Released under the [MIT License](../LICENSE) © 2026 NeoTheFox98 (CarlFox98). Fork
 it, swap your identity in `prism-config.js`, and make it yours.
