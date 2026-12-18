@@ -34,7 +34,7 @@ tools/          .bat/.sh launchers
 blender/        Kindling's fox + stinger, built by script
 stingers/       OBS stinger transitions (video)
 branding/       banners
-docs/           README, CHANGELOG, LICENSE
+docs/           README, CHANGELOG (LICENSE is at the repo root)
 .githooks/      pre-commit secret scan (see Development)
 ```
 
@@ -400,5 +400,5 @@ read-only apart from that housekeeping: it never pulls, pushes, or edits code.
 
 ## License
 
-Released under the [MIT License](LICENSE) © 2026 NeoTheFox98 (CarlFox98). Fork
+Released under the [MIT License](../LICENSE) © 2026 NeoTheFox98 (CarlFox98). Fork
 it, swap your identity in `prism-config.js`, and make it yours.
