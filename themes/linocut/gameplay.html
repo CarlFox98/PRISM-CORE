@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>PRISM Linocut: Gameplay</title>
+<link rel="stylesheet" href="linocut.css">
+<style>
+/* The in-game layer: printed slips pinned over the game, a printed frame
+   round the camera, a few flakes drifting down the very bottom. */
+html,body{ background:transparent; }
+.stage{ background:transparent; }
+.game{ inset:0; display:none; align-items:center; justify-content:center; font-family:var(--display); font-size:30px; letter-spacing:8px; color:rgba(255,255,255,.16); }
+.follow{ left:40px; top:36px; display:flex; align-items:center; gap:12px; padding:10px 24px 10px 16px; max-width:460px; box-sizing:border-box; --rot:-1deg; }
+.follow svg{ width:28px; height:28px; fill:var(--hot); flex:none; }
+.follow .k{ font-family:var(--body); font-weight:800; font-size:20px; letter-spacing:2px; color:var(--cool); text-transform:uppercase; flex:none; }
+.follow .js-latest{ font-family:var(--display); font-weight:900; font-size:26px; color:var(--text); min-width:0; }
+.goalcard{ left:40px; top:110px; --card:var(--sheet); --rot:.8deg; }
+.goalcard.cut::before{ background:var(--sheet); }
+.cam{ left:30px; bottom:34px; width:580px; height:335px; box-shadow:inset 0 0 0 12px var(--key); pointer-events:none;
+  -webkit-mask-image:var(--ink); mask-image:var(--ink); -webkit-mask-size:256px; mask-size:256px; }
+.cam::after{ content:""; position:absolute; inset:18px; box-shadow:inset 0 0 0 3px var(--sheet); }
+.camlights{ left:36px; bottom:264px; width:568px; height:100px; z-index:3; }
+.holly{ left:470px; bottom:340px; width:120px; height:84px; background:url("holly.webp") center/contain no-repeat; z-index:4; }
+.name{ left:66px; bottom:14px; z-index:5; padding:6px 22px 8px; font-family:var(--display); font-weight:900; font-size:26px; --rot:-2deg; }
+.l-snow{ top:auto !important; height:150px; }
+.slot{ display:none; align-items:center; justify-content:center; font-family:var(--body); font-weight:800; font-size:22px; letter-spacing:4px; text-transform:uppercase;
+  color:rgba(255,255,255,.5); border:3px dashed rgba(255,255,255,.4); box-sizing:border-box; }
+.slot.np{ right:40px; top:36px; width:520px; height:92px; border-radius:999px; }
+.slot.so{ right:40px; bottom:44px; width:900px; height:280px; }
+body.demo{ background:#3b4a63; }
+body.demo .slot, body.demo .game{ display:flex; }
+</style>
+</head>
+<body>
+<div class="stage" data-snow="12" data-seed="12">
+  <div class="game">GAME CAPTURE</div>
+  <div class="follow cut js-latest-wrap" hidden><svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="14" cy="26" rx="7" ry="9"/><ellipse cx="26" cy="14" rx="7" ry="9"/><ellipse cx="40" cy="14" rx="7" ry="9"/><ellipse cx="52" cy="26" rx="7" ry="9"/><path d="M32 30c-10 0-18 10-18 18 0 6 5 8 9 8 4 0 6-3 9-3s5 3 9 3c4 0 9-2 9-8 0-8-8-18-18-18z"/></svg><span class="k">new</span><span class="js-latest" data-fit="26,16"></span></div>
+  <div class="goalcard cut outline"><div class="goal"><div class="top"><span class="k" data-nye="toasting the new year">presents under the tree</span><span><span class="js-goal-now">-</span> / <span class="js-goal-target">-</span></span></div><div class="track"><div class="fill js-goal-fill"></div></div></div></div>
+  <div class="cam"></div>
+  <div class="camlights" data-lights="2" data-size=".5"></div>
+  <div class="holly"></div>
+  <div class="name cut red js-name" data-fit="26,16">NeoTheFox98</div>
+  <div class="slot np">now playing · widget</div>
+  <div class="slot so">shoutout · widget</div>
+</div>
+<script>if(new URLSearchParams(location.search).has('demo')) document.body.classList.add('demo');</script>
+<script src="sprites.js"></script>
+<script src="linocut-scene.js"></script>
+<script src="../../core/prism-config.js"></script>
+<script src="../../core/prism-engine.js"></script>
+</body></html>

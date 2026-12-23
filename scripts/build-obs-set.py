@@ -14,18 +14,23 @@ folder. It is the same source-vs-deployed split used for github-pages.
 
 Re-runnable and destructive only inside the target set folder.
 
-PRISM ships five sets, each its own folder next to modern/ and retro/:
+PRISM ships these sets, each its own folder next to modern/ and retro/:
 
     prism-holo     the 1.x holo-glass scenes      (source: scenes/)
     prism-signal   2.0 Signal: sci-fi HUD        (source: themes/signal/)
     prism-soft     2.0 Soft Holo: pastel/sticker (source: themes/soft/)
     prism-haunt    2.5 Haunt: Halloween, foxfire (source: themes/haunt/)
     prism-kindling 2.8 Kindling: November, cut paper (source: themes/kindling/)
+    prism-linocut  2.10 Linocut Winter: December, a hand-printed relief print;
+                   Christmas, then New Year's from Dec 26 (source: themes/linocut/)
+    prism-linocut-night   the same set, easier on the eyes for late streams: same
+                   files, with the @night blocks in its CSS switched on and the
+                   night-inked pictures (themes/linocut/night/) in place of the day's
 
 Each name must also be listed in stream-manager's config.json "scene_sets"
 for the dashboard to offer it (restart Stream Manager after editing that).
 
-    python scripts/build-obs-set.py                    # builds all five
+    python scripts/build-obs-set.py                    # builds them all
     python scripts/build-obs-set.py --set prism-signal # just one
     python scripts/build-obs-set.py --dry-run
 """
@@ -124,7 +129,14 @@ SETS = {
     "prism-soft":   "soft",
     "prism-haunt":  "haunt",     # seasonal (Halloween); switch to it by hand
     "prism-kindling": "kindling",  # seasonal (November); switch to it by hand
+    "prism-linocut": "linocut",    # seasonal (December); switch to it by hand
+    "prism-linocut-night": "linocut",
 }
+
+# Variants: built from another set's source, so there is one theme to maintain.
+# "night" uncomments every /*@night ... @night*/ block in the theme's CSS and
+# takes any picture that themes/<name>/night/ also has from there.
+VARIANTS = {"prism-linocut-night": "night"}
 
 
 # The source repo keeps shared assets in core/ and data/ and references them
@@ -140,7 +152,7 @@ FLATTEN = [("../../core/", ""), ("../../data/", ""), ("../../fonts/", "fonts/"),
 TEXT_EXT = (".html", ".css", ".js", ".json")
 
 
-def copy_flat(src, dst):
+def copy_flat(src, dst, variant=None):
     """Copy a file, rewriting source-layout relative paths for a flat folder."""
     if not src.lower().endswith(TEXT_EXT):
         shutil.copy2(src, dst)
@@ -149,6 +161,8 @@ def copy_flat(src, dst):
         body = f.read()
     for a, b in FLATTEN:
         body = body.replace(a, b)
+    if variant and src.lower().endswith(".css"):
+        body = body.replace("/*@%s" % variant, "").replace("@%s*/" % variant, "")
     with open(dst, "w", encoding="utf-8", newline="") as f:
         f.write(body)
 
@@ -194,6 +208,8 @@ def plan_set(name):
                 if fn in THEME_SKIP:
                     continue
                 p = os.path.join(tdir, fn)
+                if name in VARIANTS and os.path.isfile(os.path.join(tdir, VARIANTS[name], fn)):
+                    p = os.path.join(tdir, VARIANTS[name], fn)
                 if os.path.isfile(p):
                     files.append((p, fn))
         for asset in THEME_ASSETS:
@@ -234,7 +250,7 @@ def build(name, out, dry):
             continue
         shutil.rmtree(p, ignore_errors=True) if os.path.isdir(p) else os.remove(p)
     for s_, d in files:
-        copy_flat(s_, os.path.join(out, d))
+        copy_flat(s_, os.path.join(out, d), VARIANTS.get(name))
     for s_, d in dirs:
         shutil.copytree(s_, os.path.join(out, d))
         # the fonts css is text too; nothing to rewrite today, but keep it consistent

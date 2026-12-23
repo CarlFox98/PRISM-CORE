@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>PRISM Linocut: Stream Ending</title>
+<link rel="stylesheet" href="linocut.css">
+<style>
+/* Deep night, stars out. The fox has curled up in the snow. */
+.stage{ --fox-x:1420; --fox-y:1004; --fox-scale:1.25; }
+.main{ left:800px; top:96px; width:900px; display:flex; flex-direction:column; align-items:flex-start; z-index:10; }
+.main .title{ --mt:6px; }
+.main .lede{ --mt:20px; max-width:880px; }
+.row{ left:820px; top:540px; display:flex; gap:30px; align-items:flex-start; z-index:10; }
+.tag{ box-sizing:border-box; padding:16px 26px 18px; display:flex; flex-direction:column; align-items:center; gap:4px; }
+.tag.count{ width:250px; --rot:-1.5deg; } .tag.wide{ width:420px; --rot:1.2deg; }
+.tag .num{ font-family:var(--display); font-weight:900; font-size:84px; line-height:1; color:var(--text); }
+.tag.wide .num{ font-size:50px; line-height:1.1; max-width:370px; text-align:center; }
+.tag .note{ font-family:var(--display); font-style:italic; font-weight:600; font-size:22px; color:var(--cool); }
+.socials{ left:1550px; top:330px; z-index:10; }
+.bye{ left:1230px; top:790px; padding:10px 26px 12px; font-family:var(--display); font-weight:900; font-size:34px; --rot:-3deg; z-index:10; white-space:nowrap; }
+</style>
+</head>
+<body>
+<div class="stage" data-linocut="ending" data-fox="sleep" data-snow="32" data-lights="5" data-stars="26" data-sky="700" data-clear="450,190,660,410" data-shoot="21" data-seed="23">
+  <div class="main">
+    <div class="kicker reversed inked land" data-nye="what a year, pack">the snow's settling for the night</div>
+    <div class="title reversed inked land d1" data-nye="Happy New Year">Merry &amp;<br>Bright</div>
+    <div class="lede reversed inked land d2">Thanks for trekking through the snow with me tonight.</div>
+  </div>
+  <div class="row">
+    <div class="tag count cut land d3"><span class="label">the pack</span><span class="num js-followcount">-</span><span class="note">and counting</span></div>
+    <div class="tag wide cut land d4 js-latest-wrap" hidden><span class="label">newest in the pack</span><span class="num js-latest" data-fit="50,26"></span><span class="note">welcome in</span></div>
+  </div>
+  <div class="socials cut land d5" data-prism-socials></div>
+  <div class="bye cut red land d6">night night, pack</div>
+</div>
+<script src="sprites.js"></script>
+<script src="linocut-scene.js"></script>
+<script src="../../core/prism-config.js"></script>
+<script src="../../core/prism-engine.js"></script>
+</body></html>

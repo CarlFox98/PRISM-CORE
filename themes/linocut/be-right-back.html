@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>PRISM Linocut: Be Right Back</title>
+<link rel="stylesheet" href="linocut.css">
+<style>
+/* Night. The tracks go up to the cabin door: the fox has popped inside to warm up.
+   Smoke curls off the chimney, the window flickers, and now and then a
+   friend trots past with a sleigh of presents. */
+.main{ left:800px; top:96px; width:680px; display:flex; flex-direction:column; align-items:flex-start; z-index:10; }
+.main .title{ --mt:6px; }
+.main .lede{ --mt:20px; }
+.latest{ margin-top:30px; min-width:380px; max-width:620px; box-sizing:border-box; padding:16px 28px 18px; --rot:-1.2deg; }
+.latest .who-name{ font-family:var(--display); font-weight:900; font-size:48px; line-height:1.05; color:var(--text); max-width:560px; }
+.who{ left:1500px; top:56px; z-index:10; }
+.socials{ left:1520px; top:500px; z-index:10; }
+.chan{ left:1240px; top:790px; max-width:370px; box-sizing:border-box; padding:10px 24px 12px; font-family:var(--display); font-weight:900; font-size:28px; --rot:1deg; z-index:10; }
+.chan span{ color:var(--paper); }
+</style>
+</head>
+<body>
+<div class="stage" data-linocut="brb" data-snow="40" data-lights="5" data-stars="16" data-sky="640" data-clear="1240,520,1430,700" data-shoot="26" data-smoke="437,578" data-window="209,766" data-sleigh="1036,48" data-seed="7">
+  <div class="main">
+    <div class="kicker reversed inked land">popped inside to warm up</div>
+    <div class="title reversed inked land d1">Be Right<br>Back</div>
+    <div class="lede reversed inked land d2 js-game-wrap" hidden>Still out in the snow with <b class="cut red js-game"></b></div>
+    <div class="latest cut land d3 js-latest-wrap" hidden><span class="label">newest in the pack</span><div class="who-name js-latest" data-fit="48,26"></div></div>
+  </div>
+  <div class="who land d2">
+    <div class="ring"><img class="js-avatar" alt=""></div>
+    <div class="banner cut red js-name" data-fit="38,22">NeoTheFox98</div>
+    <div class="credit cut">art · Yushy_Norev</div>
+  </div>
+  <div class="socials cut land d4" data-prism-socials></div>
+  <div class="chan cut red land d5" data-fit="28,16">twitch.tv/<span class="js-name">NeoTheFox98</span></div>
+</div>
+<script src="sprites.js"></script>
+<script src="linocut-scene.js"></script>
+<script src="../../core/prism-config.js"></script>
+<script src="../../core/prism-engine.js"></script>
+</body></html>
