@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>PRISM Linocut: Technical Difficulties</title>
+<link rel="stylesheet" href="linocut.css">
+<style>
+/* A snow squall: the sky torn sideways, the spruces leaning into it. */
+.main{ left:800px; top:96px; width:1060px; display:flex; flex-direction:column; align-items:flex-start; z-index:10; }
+.main .title{ font-size:140px; --mt:6px; }
+.main .lede{ --mt:20px; max-width:980px; }
+.tiles{ left:820px; top:570px; display:flex; gap:20px; align-items:flex-start; z-index:10; }
+.icon-item{ width:166px; height:190px; box-sizing:border-box; padding:22px 10px 14px; display:flex; flex-direction:column; align-items:center; gap:8px; }
+.icon-item:nth-of-type(odd){ --rot:-2deg; } .icon-item:nth-of-type(even){ --rot:1.6deg; }
+.icon-item svg{ width:46px; height:46px; fill:none; stroke:var(--text); stroke-width:3.2; stroke-linecap:round; stroke-linejoin:round; }
+.icon-label{ font-family:var(--body); font-size:21px; font-weight:800; letter-spacing:2px; text-transform:uppercase; color:var(--text); }
+.icon-check{ font-family:var(--display); font-style:italic; font-size:23px; font-weight:600; color:var(--cool); min-height:30px; text-transform:lowercase; }
+.icon-check:empty::before{ content:"…"; }
+.icon-item.state-ok .icon-check{ color:var(--cool); font-style:normal; font-weight:900; }
+.icon-item.state-warn, .icon-item.state-error{ --card:var(--red); }
+.icon-item.state-warn *, .icon-item.state-error *{ color:var(--paper); stroke:var(--paper); }
+.status{ left:1236px; top:800px; display:flex; align-items:center; gap:14px; padding:10px 24px 10px 12px; max-width:370px; box-sizing:border-box;
+  font-family:var(--body); font-size:22px; font-weight:800; color:var(--text); --rot:-1deg; z-index:10; }
+.status .mini{ width:56px; height:56px; border-radius:50%; overflow:hidden; flex:none; }
+.status .mini img{ width:100%; height:100%; object-fit:cover; display:block; color:transparent; font-size:0; }
+.status-dot{ width:18px; height:18px; border-radius:50%; background:var(--blue); flex:none; }
+.status-dot.live{ background:var(--blue); } .status-dot.offline, .status-dot.error{ background:var(--red); }
+#backAnnouncement{ inset:0; z-index:300; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:22px;
+  background:var(--sheet); opacity:0; pointer-events:none; transition:opacity .8s ease-in-out; }
+#backAnnouncement.visible{ opacity:1; }
+#backAnnouncement > *{ transform:translateY(24px); opacity:0; transition:transform .9s cubic-bezier(.16,1,.3,1), opacity .7s ease-out; }
+#backAnnouncement.visible > *{ transform:none; opacity:1; }
+#backAnnouncement.visible > :nth-child(1){ transition-delay:.35s; } #backAnnouncement.visible > :nth-child(2){ transition-delay:.47s; } #backAnnouncement.visible > :nth-child(3){ transition-delay:.62s; }
+#backAnnouncement .title{ font-size:190px; color:var(--cool); }
+#backAnnouncement .kicker{ color:var(--hot); } #backAnnouncement .lede{ color:var(--text); }
+</style>
+</head>
+<body>
+<div class="stage" data-linocut="tech" data-snow="80" data-wind="1" data-seed="66">
+  <div class="main">
+    <div class="kicker reversed inked land">uh oh · a snow squall</div>
+    <div class="title reversed inked land d1">Snowed In</div>
+    <div class="lede reversed inked land d2">Something got buried in the den. Digging it out, hang tight.</div>
+  </div>
+  <div class="tiles land d3">
+    <div class="icon-item cut" id="itemPc"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="8" width="38" height="26" rx="5"/><path d="M18 40h12M24 34v6"/></svg><span class="icon-label">pc link</span><span class="icon-check"></span></div>
+    <div class="icon-item cut" id="itemOverlay"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="8" width="38" height="32" rx="6"/><path d="M5 17h38M11 12.5h.01M16 12.5h.01"/></svg><span class="icon-label">overlay</span><span class="icon-check"></span></div>
+    <div class="icon-item cut" id="itemGame"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="15" width="40" height="20" rx="10"/><path d="M13 21v8M9 25h8M31 23h.01M36 27h.01"/></svg><span class="icon-label">game</span><span class="icon-check"></span></div>
+    <div class="icon-item cut" id="itemAudio"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="18" y="5" width="12" height="22" rx="6"/><path d="M11 22a13 13 0 0 0 26 0M24 35v8M17 43h14"/></svg><span class="icon-label">audio</span><span class="icon-check"></span></div>
+    <div class="icon-item cut" id="itemPower"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6v16"/><path d="M14 12a14 14 0 1 0 20 0"/></svg><span class="icon-label">power</span><span class="icon-check"></span></div>
+  </div>
+  <div class="status cut land d4"><span class="mini"><img class="js-avatar" alt=""></span><span class="status-dot" id="statusDot"></span><span id="statusText">checking…</span></div>
+  <div id="backAnnouncement">
+    <div class="kicker">the squall blew over</div>
+    <div class="title">Dug Out!</div>
+    <div class="lede">Resuming the stream…</div>
+  </div>
+</div>
+<script src="sprites.js"></script>
+<script src="linocut-scene.js"></script>
+<script src="../../core/prism-config.js"></script>
+<script src="../../core/prism-engine.js"></script>
+<script src="../../core/prism-techcheck.js"></script>
+</body></html>

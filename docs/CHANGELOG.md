@@ -3,6 +3,60 @@
 All notable changes to PRISM. Loosely follows [Keep a Changelog](https://keepachangelog.com)
 and [Semantic Versioning](https://semver.org).
 
+## [2.11.0] - 2026-12-22
+
+Linocut Winter comes alive, and gets a night version.
+
+### Added
+- **Night set** (`prism-linocut-night`): the same scenes and widgets with moonlit snow, dark sheets and banked-down reds, for late streams. It is built from the same source: `build-obs-set.py` switches on the `/*@night ... @night*/` blocks in the theme's CSS and takes the re-inked pictures in `themes/linocut/night/`. Pick it in Stream Manager like any other set.
+- **Night stinger** (`stingers/linocut-night.webm`): same timing and sound as the day one.
+- **Things that move:** string lights that swing and take turns, twinkling stars, a shooting star, chimney smoke, a flickering cabin window, and a fox towing a sleigh of presents across Be Right Back and the Wallpaper. All carved and printed in Blender like the rest.
+- **`?fps`** on any scene shows the frame rate that browser source really gets.
+
+### Changed
+- **The fox is animated at 60 fps** (it was 8), with smooth blinks and ear flicks. It walks the line between its prints and eases to a sit.
+- **Snow** falls at three depths, sways and turns, with some six-armed crystals.
+- **Countdown digits** are pressed on as they change, and the last ten seconds thump. Goal bars grow by transform. The EQ bars move smoothly.
+- Wallpaper quotes, wins and event stamps, and the "We're back" card, now have proper entrances and exits.
+
+### Fixed
+- Letters that hang out of their box were cut off (the "g" in "Starting" and "Bright").
+- The Thank You card vanished in one frame when it left.
+- Christmas / New Year's wording was only decided when a page loaded, so a stream running past midnight kept the old one.
+- The follower name was re-fitted every minute even when it hadn't changed.
+
+## [2.10.1] - 2026-12-10
+
+Linocut polish pass.
+
+### Changed
+- **Smooth movement.** The fox's trot across Starting Soon, the falling snow, fades, prints landing, chat slips, the Now Playing record, redeem cards and the Thank You stamp now move smoothly. Only the fox's leg cycle, the flakes' wobble and the EQ bars keep their 8 fps stop-motion.
+
+### Fixed
+- **Stream Ending said "Thankful for You"**, Kindling's November line. It now reads "Merry & Bright" (New Year's still swaps to "Happy New Year").
+- **Starting Soon: the countdown colon sat ~16 px low.** It is now centred on the digits.
+- **OBS:** every StreamFox scene had a Transition Override pinned to the Kindling stinger. They now use "Linocut Stinger" (switch them back by hand in November).
+
+## [2.10.0] - 2026-12-03
+
+Linocut Winter: the December set (`prism-linocut`), a hand-printed relief print. Cozy fox Christmas.
+
+### Added
+- **Linocut Winter scene set** (`themes/linocut/`, built to `overlays/prism-linocut`).
+  - **Scenes:** Starting Soon (the Santa-hat fox trots in, then sits; prints are revealed behind him), Be Right Back (the cabin), Stream Ending (the fox asleep), Tech Difficulties ("Snowed In"), Wallpaper, Webcam Frame, Gameplay and Thank You.
+  - **Art:** every print is rendered in Blender (carved heightfields, brayer-inked, on rice paper, slightly off-register). Paper flakes fall throughout.
+  - **Widgets:** chat (paper slips with inked user colours), Now Playing (a printed ticket with a stepped record), shoutout (a poster with holly) and redeems (every card a print; a three-ink wheel).
+  - **Sound kit** (`--fx-kit:linocut`, in Stream Manager `fx.js`), "dark grid carols":
+    - The tunes are public-domain carols in minor keys: Jingle Bells, Deck the Halls, Joy to the World, We Wish You a Merry Christmas, Silent Night and Hark! The Herald Angels Sing.
+    - The instruments are low saturated brass, a sub bass, staccato strings, pumping pads and taiko impacts. Wins land on a major chord.
+    - Loudness is matched to the other kits.
+  - **Stinger** (`stingers/linocut.webm`, 3.0 s; transition point 1420 ms): a red roller inks the screen, the cabin print stamps in with snow, then the page curls away.
+  - **Tests:** `scripts/test-linocut.mjs` (`npm run test:linocut`) and `scripts/perf-linocut.mjs`.
+
+### Known
+- New Year's Eve mode (fireworks, a countdown to midnight) is still to come.
+- Prints are review-quality renders until the final GPU pass.
+
 ## [2.9.1] - 2026-11-24
 
 Kindling refinement and performance pass.

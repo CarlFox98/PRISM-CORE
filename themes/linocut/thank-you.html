@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>PRISM Linocut: Thank You</title>
+<link rel="stylesheet" href="linocut.css">
+<style>
+/* Thank-a-follower: a printed card pulled down onto the stream, the
+   follower's name inked big, a red "welcome to the pack" stamp. */
+html,body{ background:transparent; }
+.ty{ position:absolute; left:50%; top:60px; width:860px; margin-left:-430px; pointer-events:none; opacity:0; transform:translateY(-40px); transition:opacity .55s ease-in, transform .7s cubic-bezier(.6,0,.8,.3); }
+.ty.show{ opacity:1; transform:none; transition:opacity .3s ease-out; }  /* pulled down in, lifted away out */
+.ty .tag{ box-sizing:border-box; width:860px; padding:44px 60px 40px; text-align:center; --rot:-.8deg; }
+.ty .tag::after{ content:""; position:absolute; left:16px; right:16px; top:16px; bottom:16px; box-shadow:inset 0 0 0 4px var(--key); pointer-events:none;
+  -webkit-mask-image:var(--ink); mask-image:var(--ink); -webkit-mask-size:256px; mask-size:256px; }
+.ty.show .tag{ animation:l-pull .95s cubic-bezier(.16,1.12,.3,1) backwards; }
+@keyframes l-pull{ from{ transform:translateY(-140px) rotate(-3deg); } to{ transform:rotate(var(--rot)); } }
+.ty .kicker{ color:var(--cool); }
+.ty .name{ font-family:var(--display); font-size:104px; font-weight:900; line-height:1.05; color:var(--text); margin:10px auto 0; max-width:720px; }
+.ty .msg{ font-family:var(--display); font-style:italic; font-weight:600; font-size:30px; color:var(--cool); margin-top:8px; }
+.ty .stamp{ display:inline-block; margin-top:22px; padding:8px 24px 10px; font-family:var(--display); font-weight:900; font-size:28px; --rot:-4deg; opacity:0; }
+.ty.show .stamp{ animation:l-thump .4s cubic-bezier(.3,1.4,.5,1) 1.1s forwards; }
+@keyframes l-thump{ from{ opacity:0; transform:scale(1.6) rotate(-10deg); } to{ opacity:1; transform:rotate(var(--rot)); } }
+.ty .holly{ position:absolute; right:30px; top:-40px; width:150px; height:105px; background:url("holly.webp") center/contain no-repeat; }
+#bar{ position:fixed; left:50%; bottom:40px; transform:translateX(-50%); display:flex; align-items:center; gap:16px; padding:10px 18px 10px 10px;
+  background:var(--sheet); font-family:var(--body); font-weight:800; font-size:16px; color:var(--text); }
+#bar button{ cursor:pointer; padding:10px 20px; border:0; background:var(--red); color:var(--paper); font-family:var(--body); font-weight:800; }
+#note{ position:fixed; left:50%; top:30px; transform:translateX(-50%); padding:8px 18px; background:var(--sheet); color:var(--text); font-family:var(--body); font-size:18px; }
+.hidden{ display:none !important; }
+</style>
+</head>
+<body>
+<div class="ty" id="card" role="status">
+  <div class="tag cut">
+    <div class="holly"></div>
+    <div class="kicker">fresh tracks in the snow</div>
+    <div class="name" id="name" data-fit="104,44">Follower</div>
+    <div class="msg" id="msg"></div>
+    <span class="stamp cut red">welcome to the pack</span>
+  </div>
+</div>
+<div id="note" class="hidden"></div>
+<div id="bar" class="hidden"><button id="pick">Thank a follower</button><span>or Space · ?hidebar hides this · ?auto picks on load</span></div>
+<script>window.PRISM_THANKYOU = { messages:[
+  "Shake the snow off and come on in. 🦊",
+  "Thank you for following! The den just got a little warmer.",
+  "Grateful you're here. Welcome to the pack!",
+  "One more set of tracks in the snow. Thanks for the follow!",
+  "Thankful for you. Grab a cocoa, stay a while."
+]};</script>
+<script src="sprites.js"></script>
+<script src="linocut-scene.js"></script>
+<script src="../../core/prism-config.js"></script>
+<script src="../../core/prism-engine.js"></script>
+<script src="../../core/prism-thankyou.js"></script>
+</body></html>

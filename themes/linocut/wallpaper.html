@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>PRISM Linocut: Wallpaper</title>
+<link rel="stylesheet" href="linocut.css">
+<style>
+/* Dusk over the open snow; the fox sits on the ridge, the sun going down behind the quote. */
+.stage{ --fox-x:1170; --fox-y:772; --fox-scale:1.15; --fox-flip:1; }  /* watching the sun go down */
+.mark{ left:0; right:0; top:96px; text-align:center; z-index:8; font-family:var(--display); font-size:112px; font-weight:900; letter-spacing:1px; }
+#wp-quote{ left:760px; top:330px; width:560px; box-sizing:border-box; padding:22px 30px 24px; opacity:0; --rot:-1deg; z-index:10;
+  transform:translateY(18px) rotate(-2.4deg); transition:opacity .7s ease-in-out, transform .9s cubic-bezier(.16,1,.3,1); }
+#wp-quote.on{ opacity:1; transform:rotate(var(--rot)); }
+#wp-quote .q{ display:block; font-family:var(--display); font-style:italic; font-size:32px; font-weight:600; line-height:1.3; color:var(--text); }
+#wp-quote .by{ display:block; margin-top:10px; font-family:var(--body); font-weight:800; font-size:20px; letter-spacing:2px; color:var(--hot); text-transform:uppercase; }
+#wp-wins{ left:1500px; top:300px; display:flex; flex-direction:column; gap:12px; align-items:flex-end; width:380px; z-index:10; }
+#wp-wins .w{ position:relative; isolation:isolate; padding:10px 22px; font-family:var(--body); font-weight:800; font-size:22px; color:var(--text); opacity:0; transform:translateX(40px); transition:opacity .5s ease-in-out, transform .55s cubic-bezier(.16,1,.3,1); }
+#wp-wins .w::before{ content:""; position:absolute; inset:0; z-index:-1; background:var(--sheet);
+  clip-path:polygon(0 6%,3% 0,97% 4%,100% 0,98% 50%,100% 96%,96% 100%,4% 96%,0 100%,2% 50%);
+  -webkit-mask-image:var(--ink); mask-image:var(--ink); -webkit-mask-size:256px; mask-size:256px; }
+#wp-wins .w.on{ opacity:1; transform:none; }
+#season{ display:none; }
+#fx{ inset:0; pointer-events:none; z-index:200; }
+.js-surge.surge{ animation:l-surge .8s cubic-bezier(.2,.8,.2,1); }
+@keyframes l-surge{ 50%{ transform:translateY(-6px); } }
+/* a Stream Manager event stamps a ring and a burst of cut paper in the open sky */
+#fx .ripple, #fx .spark{ position:absolute; left:960px; top:300px; }
+#fx .ripple{ width:300px; height:300px; margin:-150px 0 0 -150px; box-sizing:border-box; border:9px solid; border-radius:50%; animation:fx-ring 1.4s cubic-bezier(.16,1,.3,1) forwards; }
+#fx .spark{ width:16px; height:16px; margin:-8px 0 0 -8px; background:currentColor; animation:fx-bit 1.15s cubic-bezier(.16,1,.3,1) forwards; }
+@keyframes fx-ring{ from{ opacity:.9; transform:scale(.2); } to{ opacity:0; transform:scale(1.9); } }
+@keyframes fx-bit{ from{ opacity:1; transform:rotate(0) scale(1.3); } 60%{ opacity:1; } to{ opacity:0; transform:translate(var(--dx),var(--dy)) rotate(220deg) scale(.5); } }
+</style>
+</head>
+<body>
+<div class="stage" data-linocut="wallpaper" data-fox="sit" data-snow="50" data-lights="5" data-stars="16" data-sky="420" data-sleigh="980,64" data-seed="99">
+  <div class="mark reversed inked js-name js-surge">NeoTheFox98</div>
+  <div id="wp-quote" class="cut"></div>
+  <div id="wp-wins"></div>
+  <div id="season"></div>
+  <div id="fx"></div>
+</div>
+<script>window.PRISM_WALLPAPER = { tint:{ wheel:'#d8ccb4', coinflip:'#b3261e', slots:'#d8ccb4', hype:'#b3261e' }, fallbackTint:'#d8ccb4' };</script>
+<script src="sprites.js"></script>
+<script src="linocut-scene.js"></script>
+<script src="../../core/prism-config.js"></script>
+<script src="../../core/prism-engine.js"></script>
+<script src="../../core/prism-wallpaper.js"></script>
+</body></html>

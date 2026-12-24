@@ -23,7 +23,7 @@ Manager dashboard (Overview → Overlay Scene Set):
 ```
 core/           prism-config.js, prism-engine.js, shared scene modules, holo css
 chat/           the chat overlay page (renderer + base css live in core/)
-themes/         2.0 sets: signal/, soft/, haunt/, kindling/ (scenes + theme css + chat skin)
+themes/         2.0 sets: signal/, soft/, haunt/, kindling/, linocut/ (scenes + theme css + chat skin)
 scenes/         the 1.x holo scenes
 panels/         standalone Twitch info panels
 widgets/        now-playing + shoutout overlays

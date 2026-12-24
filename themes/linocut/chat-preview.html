@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en" data-anchor="bottom" data-align="left">
+<head>
+<meta charset="UTF-8">
+<title>PRISM Linocut: Chat Preview</title>
+<link rel="stylesheet" href="../../fonts/prism-fonts.css">
+<link rel="stylesheet" href="linocut.css">
+<!-- Previews the REAL chat overlay: prism-chat-base.css for structure plus
+     this set's chat-theme.css for the skin, drawn with the same .pc-* DOM
+     core/prism-chat.js builds. What this page shows is what ships. -->
+<link rel="stylesheet" href="../../core/prism-chat-base.css">
+<link rel="stylesheet" href="chat-theme.css">
+<style>
+/* Preview stage only; none of this ships with the overlay.
+   prism-chat-base.css makes html/body transparent and full-height for OBS,
+   so the stage backdrop has to be put back here, after it.
+   The chat sits where OBS puts it on the standby scenes: the left column. */
+html,body{ background:var(--ground) !important; height:100%; overflow:hidden; }
+.shell{ position:absolute; left:40px; top:240px; width:700px; height:800px; z-index:120; }
+#pc-feed{ height:100%; }
+.cap{ left:820px; top:96px; width:660px; display:flex; flex-direction:column; gap:20px; align-items:flex-start; z-index:120; }
+.cap .lede{ font-size:26px; line-height:1.45; max-width:660px; }
+.cap .lede b{ display:inline; margin:0; padding:0 8px 2px; }
+</style>
+</head>
+<body>
+<div class="stage" data-linocut="brb" data-snow="24" data-smoke="437,578" data-window="209,766" data-seed="5">
+  <div class="cap">
+    <div class="kicker reversed inked">chat preview · linocut</div>
+    <div class="lede reversed inked">The live overlay is <b class="cut red">chat/prism-chat.html</b>, deployed with
+      <b class="cut red">scripts/deploy-chat.py</b> and added to OBS as
+      <b class="cut red">http://localhost:5000/static/chat/chat.html</b>. It restyles itself from
+      this set's <b class="cut red">chat-theme.css</b> within 60s of a set switch.</div>
+  </div>
+  <div class="shell"><div id="pc-feed" role="log" aria-label="Chat preview"></div></div>
+</div>
+<script>window.PRISM_CHATDEMO = { colors:['#b3261e','#1f3a5f','#3c8d5a','#d98a1f','#7a3fa0','#1b1a1f'] };</script>
+<script src="sprites.js"></script>
+<script src="linocut-scene.js"></script>
+<script src="../../core/prism-chat-demo.js"></script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>PRISM Linocut: Starting Soon</title>
+<link rel="stylesheet" href="linocut.css">
+<style>
+/* Dusk. The fox follows its own tracks in across the snow and sits to watch the sun go down. */
+.stage{ --fox-scale:1; }
+.main{ left:800px; top:78px; width:640px; display:flex; flex-direction:column; align-items:flex-start; z-index:10; }
+.main .title{ --mt:6px; }
+.main .lede{ --mt:20px; }
+.clock{ display:flex; align-items:flex-start; gap:18px; margin-top:30px; }
+.slip{ width:176px; padding:14px 0 10px; display:flex; flex-direction:column; align-items:center; }
+.slip .num{ font-family:var(--display); font-weight:900; font-size:104px; line-height:.95; color:var(--text); }
+.slip .unit{ font-family:var(--body); font-weight:800; font-size:20px; letter-spacing:4px; color:var(--hot); text-transform:uppercase; }
+.slip:nth-of-type(1){ --rot:-1.2deg; } .slip:nth-of-type(2){ --rot:1deg; }
+.colon{ font-family:var(--display); font-weight:900; font-size:96px; --mt:6px; }
+.gear{ cursor:pointer; background:none; border:0; font-size:26px; color:var(--paper); margin-top:70px; opacity:0; transition:opacity .2s; }
+.gear:hover, .gear:focus-visible{ opacity:1; }
+/* last ten seconds the slips go red; at zero a red slip takes their place */
+[data-prism-countdown].cd-final .slip{ --card:var(--red); } [data-prism-countdown].cd-final .slip .num, [data-prism-countdown].cd-final .slip .unit{ color:var(--paper); }
+.live{ display:none; padding:14px 30px 16px; font-family:var(--display); font-weight:900; font-size:64px; --rot:-2deg; }
+[data-prism-countdown].done .slip, [data-prism-countdown].done .colon{ display:none; }
+[data-prism-countdown].done .live{ display:inline-block; animation:live-in .9s cubic-bezier(.2,1.5,.4,1) backwards; }
+@keyframes live-in{ from{ opacity:0; transform:scale(1.5) rotate(-9deg); } to{ opacity:1; transform:rotate(var(--rot)); } }
+/* each new number is pressed on; the last ten seconds thump */
+.slip .num{ will-change:transform,opacity; }
+.slip .num.cd-tick{ animation:cd-press .42s cubic-bezier(.16,1,.3,1); }
+@keyframes cd-press{ from{ opacity:0; transform:translateY(-16px); } }
+.cd-final .slip .num.cd-tick{ animation:cd-thump .5s cubic-bezier(.16,1,.3,1); }
+@keyframes cd-thump{ from{ transform:scale(1.28); } }
+.who{ left:1500px; top:46px; z-index:10; }
+.socials{ left:1520px; top:466px; z-index:10; }
+.goalcard{ left:1436px; top:752px; z-index:10; }
+</style>
+</head>
+<body>
+<div class="stage" data-linocut="startingsoon" data-fox="trotin" data-snow="44" data-lights="5" data-stars="14" data-sky="430" data-seed="31">
+  <div class="main" data-prism-countdown>
+    <div class="kicker reversed inked land">follow the tracks in, <b data-nye="it's nearly midnight">the den's warm</b></div>
+    <div class="title reversed inked land d1">Starting<br>Soon</div>
+    <div class="lede reversed inked land d2 js-game-wrap" hidden>Tonight in the den: <b class="cut red js-game"></b></div>
+    <div class="clock land d3">
+      <div class="slip cut"><span class="num js-cd-min">05</span><span class="unit">min</span></div>
+      <span class="colon reversed inked">:</span>
+      <div class="slip cut"><span class="num js-cd-sec">00</span><span class="unit">sec</span></div>
+      <div class="live cut red">we're live!</div>
+      <button class="gear js-cd-settings" title="Set countdown length">⚙</button>
+    </div>
+  </div>
+  <div class="who land d2">
+    <div class="ring"><img class="js-avatar" alt=""></div>
+    <div class="banner cut red js-name" data-fit="38,22">NeoTheFox98</div>
+    <div class="credit cut">art · Yushy_Norev</div>
+  </div>
+  <div class="socials cut land d4" data-prism-socials></div>
+  <div class="goalcard cut outline land d5">
+    <div class="goal"><div class="top"><span class="k" data-nye="toasting the new year">presents under the tree</span><span><span class="js-goal-now">-</span> / <span class="js-goal-target">-</span></span></div><div class="track"><div class="fill js-goal-fill"></div></div></div>
+  </div>
+</div>
+<script src="sprites.js"></script>
+<script src="linocut-scene.js"></script>
+<script src="../../core/prism-config.js"></script>
+<script src="../../core/prism-engine.js"></script>
+<script src="../../core/prism-countdown.js"></script>
+</body></html>
