@@ -97,3 +97,7 @@ html[data-align="right"] .pc-name{ display:inline-flex; flex-direction:row-rever
   --pc-ink:#d8cdb8; --pc-dim:#a3b8da; --pc-panel:#1c2740; --pc-accent:#e58f7d; --pc-hot:#e58f7d;
 }
 @night*/
+/*@nye
+:root{ --l-sheet:#171334; --l-on:#fff0c8; --l-text:#fff0c8; --l-key:#c9943c; --l-solid:#0a0718; --l-red:#a8284e; --l-blue:#34398a; --l-hot:#ffcd60; --l-cool:#a9c8ff;
+  --ink:#fff0c8; --ink-soft:#a9c8ff; --c1:#ffcd60; --c2:#a8284e; --c3:#c9943c; --c4:#ffcd60; --c5:#34398a; --pc-ink:#fff0c8; --pc-dim:#a9c8ff; --pc-panel:#171334; --pc-accent:#ffcd60; --pc-hot:#ffcd60; }
+@nye*/

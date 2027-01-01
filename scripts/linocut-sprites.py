@@ -1,7 +1,7 @@
 """
 Pack PRISM Linocut sprites into the sheets themes/linocut ships.
 
-  python scripts/linocut-sprites.py
+  python scripts/linocut-sprites.py          (add "nye" for just the New Year's Eve pictures)
 
 Fox: blender/out/linocut/fox/<pose>/NNNN.png (2x frames of a 480x420 design
 canvas) -> themes/linocut/fox-<pose>.webp, a grid of 60 fps frames at SCALE of
@@ -22,12 +22,13 @@ from local files, where Chrome refuses fetch().
 """
 import glob, json, os
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "blender", "out", "linocut")
 DST = os.path.join(ROOT, "themes", "linocut")
 NIGHT = os.path.join(DST, "night")
+NYE = os.path.join(DST, "nye")
 DESIGN = (480, 420)       # linocut_fox.CANVAS
 GROUND = 372              # linocut_fox.GROUND: the paws sit here
 FEET_X = 230              # where the paws are, across the canvas
@@ -51,6 +52,12 @@ def reink(img, to, amount=None):
     out = np.clip(rgb @ M[:3].astype(np.float32) + M[3].astype(np.float32), 0, 255)
     if amount is not None: out = rgb * (1 - amount[..., None]) + out * amount[..., None]
     return Image.fromarray(np.dstack([out, a[..., 3:]]).round().astype(np.uint8), img.mode)
+
+#         paper            red             blue           black
+NYE_SCENE = [(84, 88, 156), (150, 38, 74),  (15, 13, 44),  (4, 3, 14)]    # violet snow under a deep indigo sky
+NYE_LIGHT = [(255, 232, 176), (255, 180, 66), (255, 214, 120), (20, 14, 30)]   # every bulb burns gold
+NYE_PARTY = [(255, 205, 96), (255, 92, 122), (120, 200, 255), (12, 9, 28)]     # confetti and glasses: gold, rose, ice
+SPARKS = {"gold": (255, 205, 96), "rose": (255, 112, 134), "ice": (150, 212, 255), "white": (255, 240, 206)}
 
 def near(box, soft=14):
     """1 inside box (x0, y0, x1, y1) of a 1920x1080 scene, easing to 0 outside it."""
@@ -166,5 +173,42 @@ def main():
         f.write("/* written by scripts/linocut-sprites.py: do not edit by hand */\n")
         f.write("window.LINOCUT_SPRITES = " + json.dumps(meta, separators=(",", ":")) + ";\n")
 
+def nye():
+    """What prism-linocut-nye has of its own, on top of the night pictures."""
+    os.makedirs(NYE, exist_ok=True)
+    global SCENE
+    night, SCENE = SCENE, NYE_SCENE
+    for scene in ("startingsoon", "brb", "ending", "tech", "wallpaper"):
+        bg = Image.open(os.path.join(DST, f"bg-{scene}.webp")).convert("RGB")
+        if scene == "startingsoon":          # bare snow over the Christmas holly; the glasses stand there instead
+            box = (1270, 880, 1530, 1080); soft = Image.new("L", (260, 200), 0); soft.paste(255, (14, 14, 246, 200))
+            bg.paste(bg.crop((1000, 880, 1260, 1080)), box[:2], soft.filter(ImageFilter.GaussianBlur(5)))
+        out = night_scene(bg, scene).convert("RGB")
+        if scene == "startingsoon":
+            g = reink(Image.open(os.path.join(SRC, "props", "glasses.png")).convert("RGBA"), NYE_PARTY)
+            g = g.resize((252, 252 * g.height // g.width), Image.LANCZOS)
+            out.paste(g, (1274, 884), g)
+        out.save(os.path.join(NYE, f"bg-{scene}.webp"), "WEBP", quality=88, method=4)
+        # the trees and the cabin alone, so the fireworks go off behind them
+        a = np.asarray(bg).max(axis=2)
+        m = Image.fromarray(((a < 20) * 255).astype(np.uint8)).filter(ImageFilter.BoxBlur(7))
+        m = Image.fromarray(np.clip((np.asarray(m).astype(float) - 92) * 3.2, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.2))
+        front = night_scene(bg, scene).convert("RGBA"); front.putalpha(m)
+        front.save(os.path.join(NYE, f"front-{scene}.webp"), "WEBP", quality=86, method=4)
+    SCENE = night
+    reink(Image.open(os.path.join(DST, "prints-startingsoon.webp")).convert("RGBA"), NYE_SCENE).save(os.path.join(NYE, "prints-startingsoon.webp"), "WEBP", quality=88, method=4)
+    P = lambda n: Image.open(os.path.join(SRC, "props", n + ".png")).convert("RGBA")
+    def put(im, name): im.save(os.path.join(NYE, name + ".webp"), "WEBP", quality=90, method=4); print("nye", name, im.size)
+    put(reink(P("bulbs"), NYE_LIGHT), "bulbs"); put(reink(P("stars"), NYE_LIGHT), "stars"); put(reink(P("shoot"), NYE_LIGHT), "shoot")
+    put(reink(P("confetti"), NYE_PARTY), "confetti"); put(reink(P("glasses"), NYE_PARTY), "holly")     # the glasses hang where the holly did
+    burst = P("burst")
+    for name, c in SPARKS.items():           # each burst lies on its own soft glow
+        im = reink(burst, [c, c, c, c]); al = im.getchannel("A")
+        small = al.resize((al.width // 4, al.height // 4), Image.BOX).filter(ImageFilter.GaussianBlur(7)).resize(al.size, Image.BICUBIC)
+        glow = Image.new("RGBA", im.size, tuple(c) + (0,)); glow.putalpha(small.point(lambda v: int(v * 0.62)))
+        put(Image.alpha_composite(glow, im).resize((1620, 540), Image.LANCZOS), "burst-" + name)
+
 if __name__ == "__main__":
-    main()
+    import sys
+    if "nye" in sys.argv: nye()
+    else: main(); nye()

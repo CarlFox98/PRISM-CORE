@@ -20,6 +20,7 @@
 //
 //   npm i -D playwright && npx playwright install chromium
 //   node scripts/test-linocut.mjs
+//   SET_DIR=themes/x/ node scripts/test-linocut.mjs     a built set, linked into the repo
 //
 // Skips cleanly (exit 0) when playwright is absent, so it never blocks anyone.
 import http from 'node:http';
@@ -78,7 +79,7 @@ async function open(scene, query = '', { latest = 'Pixelpaws', game = 'Stardew V
     if (u.includes('decapi.me')) return route.fulfill({ status: 200, body: 'https://example.test/avatar.png' });
     return route.fulfill({ status: 200, contentType: 'image/png', body: PNG });
   });
-  await page.goto(BASE + 'themes/linocut/' + scene + '.html' + query);
+  await page.goto(BASE + (process.env.SET_DIR || 'themes/linocut/') + scene + '.html' + query);
   await page.waitForTimeout(wait);
   return { page, errors, missing };
 }
@@ -212,7 +213,40 @@ console.log('christmas / new year');
   await page.close();
   const n = await open('stream-ending', '?mode=nye', { wait: 600 });
   const title = await n.page.evaluate(() => document.querySelector('.title').textContent);
-  ok(title === 'Happy New Year', '?mode=nye swaps the wording (' + title + ')');
+  const party = await n.page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--party').trim() === '1');
+  if (party) ok(/^(See You|Happy)/.test(title), 'the New Year\'s Eve set has its own wording (' + title + ')');
+  else ok(title === 'Happy New Year', '?mode=nye swaps the wording (' + title + ')');
+  if (!party) {
+    const o = await open('midnight', '?now=2027-01-01T02:00:00Z', { wait: 600 });
+    ok(await o.page.evaluate(() => !document.querySelector('.l-midnight, .l-bit, .l-burst')), 'the midnight layer is empty outside the New Year\'s Eve set');
+    await o.page.close();
+  }
+  if (party) {
+    console.log('new year\'s eve: midnight');
+    for (const scene of ['stream-ending', 'gameplay']) {
+      const m = await open(scene, '?now=2027-01-01T04:59:52Z', { wait: 1200 });
+      const see = () => m.page.evaluate(() => ({ slip: document.querySelector('.l-midnight .t').textContent, big: document.querySelector('.l-big.on .n')?.textContent,
+        title: document.querySelector('.title')?.textContent, bursts: document.querySelectorAll('.l-burst').length, bits: document.querySelectorAll('.l-bit').length }));
+      const a = await see();
+      ok(/^0:00:0\d$/.test(a.slip) && +a.big <= 8 && +a.big > 0, `${scene}: counts the last ten seconds down (${a.big})`);
+      await m.page.waitForTimeout(10500);
+      const b = await see();
+      ok(b.slip === '2027' && b.big === '2027', `${scene}: midnight turns the slip and the big number to 2027`);
+      ok(b.bursts > 0 && b.bits > 60, `${scene}: fireworks and a downpour of confetti (${b.bursts}, ${b.bits})`);
+      if (b.title) ok(b.title === 'HappyNew Year', `${scene}: and the words with it`);
+      await m.page.waitForTimeout(19000);
+      ok(!(await see()).big, `${scene}: then the big number lifts away`);
+      await m.page.close();
+    }
+    for (const [when, seen] of [['2027-01-01T02:00:00Z', true], ['2027-01-01T05:40:00Z', false]]) {
+      const o = await open('midnight', '?now=' + when, { wait: 600 });
+      ok(await o.page.evaluate(() => !!document.querySelector('.l-midnight').offsetWidth) === seen, `midnight layer: ${seen ? 'counts down during the evening' : 'is gone again by 12:40 AM'}`);
+      await o.page.close();
+    }
+    const q = await open('be-right-back', '?now=2027-01-01T04:29:00Z', { wait: 800 });
+    ok(await q.page.evaluate(() => /^0:3[01]:\d\d$/.test(document.querySelector('.l-midnight .t').textContent)), '11:29 PM ET is half an hour to go');
+    await q.page.close();
+  }
   await n.page.close();
 }
 

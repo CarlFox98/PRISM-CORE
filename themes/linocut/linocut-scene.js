@@ -32,9 +32,12 @@
      .cut              a knife-cut edge (clip-path, re-cut on resize)
      [data-fit="38,22"] text that shrinks from 38px to 22px, then wraps
                         (after an underscore or between CamelCase words)
+     [data-eve="..."] [data-newyear="..."]  text on the New Year's Eve set,
+                       before and after midnight ET ({old} {new} = the years)
      [data-nye="..."]  text swapped in from Dec 26 (LINOCUT.mode())
    URL flags:
      ?still            freezes everything (so does Windows' reduce motion)
+     ?now=2027-01-01T04:59:40Z   pretend it is this time (New Year's Eve set)
      ?fps              shows the frame rate this source really gets
      ?slots            outlines what OBS puts on top (chat, Spotify, webcam)
      ?mode=christmas|nye   force a mode (otherwise the date, ET: NYE from Dec 26
@@ -76,6 +79,26 @@
     });
   }
   applyMode(); setInterval(applyMode, 60000);
+
+  /* ---- New Year's Eve set: how long until midnight, ET ------------------ */
+  var PARTY = getComputedStyle(root).getPropertyValue('--party').trim() === '1';
+  var SKEW = Q.get('now') ? new Date(Q.get('now')) - Date.now() : 0;
+  function eve(){
+    var t = new Date(Date.now() + SKEW), p = {};
+    new Intl.DateTimeFormat('en-US', { timeZone:'America/New_York', year:'numeric', month:'numeric', day:'numeric', hour:'numeric', minute:'numeric', second:'numeric', hourCycle:'h23' })
+      .formatToParts(t).forEach(function(x){ p[x.type] = +x.value; });
+    var before = p.month > 6, year = before ? p.year + 1 : p.year;
+    /* midnight ET is 05:00 UTC in winter */
+    return { left: Date.UTC(year, 0, 1, 5) / 1000 - Math.floor(t / 1000), year: year };
+  }
+  var WORDS = '';
+  function words(){
+    var e = eve(), k = e.left > 0 ? 'eve' : 'newyear'; if(k === WORDS) return; WORDS = k;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-' + k + ']'), function(n){
+      n.innerHTML = n.getAttribute('data-' + k).replace('{old}', e.year - 1).replace('{new}', e.year);
+    });
+  }
+  if(PARTY) words();
 
   /* ---- knife-cut edges: every .cut gets a slightly crooked outline ------
      A clip-path polygon (via --cut on its ::before), seeded from its size so
@@ -228,7 +251,7 @@
     /* the box's own origin is at the paws; put the paws on (x, y) */
     return 'translate(' + (x - D.feet * FOXS).toFixed(1) + 'px,' + (y - D.ground * FOXS).toFixed(1) + 'px) scale(' + ((flip ? -1 : 1) * sc).toFixed(3) + ',' + sc.toFixed(3) + ')';
   }
-  var foxMode = stage.dataset.fox, fx = knob('--fox-x', 1180), fy = knob('--fox-y', 790), fsc = knob('--fox-scale', 1), flip = knob('--fox-flip', 0) > 0;
+  var foxMode = PARTY && stage.dataset.foxEve || stage.dataset.fox, fx = knob('--fox-x', 1180), fy = knob('--fox-y', 790), fsc = knob('--fox-scale', 1), flip = knob('--fox-flip', 0) > 0;
 
   if(foxMode === 'sit' || foxMode === 'sleep' || foxMode === 'lookup'){
     var f0 = foxBox(foxMode);
@@ -344,6 +367,88 @@
       fl.style.cssText = 'width:' + F.cell + 'px;height:' + F.cell + 'px;opacity:' + [.7, .9, 1][depth] + ';background-image:url("' + F.src + '");background-size:' + (F.cell * F.cols) + 'px ' + (F.cell * F.rows) + 'px;background-position:' + (-col * F.cell) + 'px ' + (-row * F.cell) + 'px';
       fl.animate(kfs, { duration: T * 1000, delay: -r(0, T) * 1000, iterations: Infinity });
     }
+  }
+
+  /* ---- New Year's Eve ------------------------------------------------------
+     data-works="seconds;x,y,scale;..."  a firework every so often, at one of
+                                         these places in the sky
+     data-midnight="x,y[,small]"         the countdown slip                   */
+  if(PARTY){
+    var INKS = ['gold', 'rose', 'ice', 'white', 'gold'], works = el('div', 'l-works'), up = 0;
+    if(stage.dataset.linocut && SP.scenes[stage.dataset.linocut]) el('div', 'l-front').style.backgroundImage = 'url("front-' + stage.dataset.linocut + '.webp")';
+    INKS.forEach(function(c){ new Image().src = 'burst-' + c + '.webp'; });
+    var burst = function(x, y, size, shape, ink, wait){
+      var b = el('div', 'l-burst', works), turn = r(-18, 18), at = function(dy, s, a){ return 'translate(' + x + 'px,' + (y + dy) + 'px) rotate(' + (shape === 1 ? 0 : a).toFixed(1) + 'deg) scale(' + (size * s).toFixed(3) + ')'; };
+      b.style.backgroundImage = 'url("burst-' + ink + '.webp")'; b.style.backgroundPosition = (-360 * shape) + 'px 0';
+      up++;
+      b.animate([{ transform:at(0, .06, turn - 10), opacity:0, easing:'cubic-bezier(.1,.8,.25,1)' }, { opacity:1, offset:.06 }, { transform:at(0, 1, turn), opacity:1, offset:.38, easing:'ease-in' },
+        { opacity:.85, offset:.6 }, { transform:at(shape === 1 ? 60 : 34, 1.1, turn + 4), opacity:0 }], { duration: shape === 1 ? 3400 : 2600, delay: wait, fill:'both' })
+        .onfinish = function(){ b.remove(); up--; };
+    };
+    /* a rocket climbs, then opens: an outer burst and a smaller one of another ink inside it */
+    var launch = function(x, y, size){
+      if(still || up > 16 || document.hidden) return;
+      var shape = Math.floor(r(0, 2.99)), i = Math.floor(r(0, 4.99)), from = y + r(300, 420), lean = r(-50, 50), rise = el('div', 'l-rise', works), a = Math.atan2(y - from, -lean) * 180 / Math.PI;
+      rise.animate([{ transform:'translate(' + (x + lean) + 'px,' + from + 'px) rotate(' + a + 'deg) scale(.7,.8)', opacity:0 }, { opacity:1, offset:.2 }, { opacity:1, offset:.8 },
+        { transform:'translate(' + x + 'px,' + y + 'px) rotate(' + a + 'deg) scale(.15,.6)', opacity:0 }], { duration:1050, easing:'cubic-bezier(.2,.6,.5,1)', fill:'both' }).onfinish = function(){ rise.remove(); };
+      burst(x, y, size, shape, INKS[i], 980);
+      if(shape !== 2) burst(x, y, size * .52, shape === 0 ? 2 : 0, INKS[(i + 1) % 4], 1100);
+    };
+    var spec = (stage.dataset.works || '').split(';'), gap = +spec[0] || 0, spots = spec.slice(1).map(function(s){ return s.split(',').map(Number); }), turnNo = 0;
+    var next = function(){
+      var s = spots[turnNo++ % spots.length]; launch(Math.round(s[0] + r(-45, 45)), Math.round(s[1] + r(-35, 35)), s[2] * r(.85, 1.15));
+    };
+    if(gap && spots.length){
+      if(still) spots.forEach(function(s, i){ var b = el('div', 'l-burst', works); b.style.cssText = 'background-image:url("burst-' + INKS[i % 4] + '.webp");background-position:' + (-360 * (i % 3)) + 'px 0;transform:translate(' + s[0] + 'px,' + s[1] + 'px) scale(' + s[2] + ')'; });
+      else {
+        setTimeout(next, 900); setTimeout(next, 1700);
+        (function again(){ setTimeout(function(){ next(); if(r(0, 1) < .3) setTimeout(next, 420); again(); }, gap * 1000 * r(.7, 1.3)); })();
+      }
+    }
+
+    /* confetti: a slow drift of it all night, and a downpour at midnight */
+    var bits = el('div', 'l-bits');
+    var scrap = function(once){
+      var b = el('div', 'l-bit', bits), H = stage.offsetHeight, x = r(0, 1920), T = once ? r(4.5, 8) : r(13, 22), s = r(.32, .62), sway = r(20, 60), ph = r(0, 6), sp = (r(0, 1) < .5 ? -1 : 1) * r(200, 520), kf = [];
+      b.style.setProperty('--bx', (-64 * Math.floor(r(0, 11.99))) + 'px');
+      for(var i = 0; i <= 16; i++){ var v = i / 16; kf.push({ transform:'translate(' + (x + sway * Math.sin(ph + v * 11)).toFixed(1) + 'px,' + (-70 + (H + 140) * v).toFixed(1) + 'px) rotate(' + (sp * v).toFixed(0) + 'deg) scale(' + s.toFixed(2) + ',' + (s * Math.cos(ph + v * 19)).toFixed(3) + ')' }); }
+      var an = b.animate(kf, { duration:T * 1000, delay: once ? r(0, 5000) : -r(0, T) * 1000, iterations: once ? 1 : Infinity, fill:'backwards' });
+      if(once) an.onfinish = function(){ b.remove(); };
+    };
+    if(!still) for(var q0 = 0; q0 < +(stage.dataset.confetti || 0); q0++) scrap(false);
+
+    /* the slip: 3:12:45 until the new year, then the year itself */
+    var md = (stage.dataset.midnight || '').split(','), slip = null, big = null;
+    if(md.length > 1){
+      slip = el('div', 'l-midnight cut land d5' + (md[2] ? ' small' : '')); slip.style.left = md[0] + 'px'; slip.style.top = md[1] + 'px';
+      slip.innerHTML = '<span class="label"></span><span class="t"></span>';
+    }
+    var show = function(n, text){
+      if(!big){ big = el('div', 'l-big cut' + (!stage.dataset.linocut ? ' ingame' : stage.dataset.linocut === 'wallpaper' ? '' : ' side')); big.innerHTML = '<span class="n"></span><span class="w"></span>'; void big.offsetWidth; }
+      var d = big.firstChild; d.textContent = n; big.lastChild.textContent = text; d.classList.remove('hit'); void d.offsetWidth; d.classList.add('hit'); big.classList.add('on');
+    };
+    var was = null;
+    var tick = function(){
+      var e = eve(), L = e.left; if(L === was) return;
+      var p2 = function(n){ return (n < 10 ? '0' : '') + n; };
+      if(slip && 'midnightOnly' in stage.dataset) slip.style.display = L < 14400 && L > -1800 ? '' : 'none';   /* comes and goes by itself */
+      if(slip){
+        slip.firstChild.textContent = L > 0 ? 'until ' + e.year : 'happy new year';
+        slip.lastChild.textContent = L > 0 ? Math.floor(L / 3600) + ':' + p2(Math.floor(L / 60) % 60) + ':' + p2(L % 60) : e.year;
+      }
+      if(L > 0 && L <= 10) show(L, 'until ' + e.year);
+      if(L <= 0 && L > -25 && was !== null && was > 0 || was === null && L <= 0 && L > -20){       /* it's midnight */
+        words(); show(e.year, 'happy new year, pack!');
+        if(!still){
+          for(var i = 0; i < 90; i++) scrap(true);
+          var sky12 = spots.length ? spots : [[330, 200, .8], [1590, 210, .8], [620, 130, .6], [1300, 130, .6]], n = 0;
+          var go = setInterval(function(){ var s = sky12[n % sky12.length]; launch(Math.round(s[0] + r(-90, 90)), Math.round(s[1] + r(-50, 60)), s[2] * r(.9, 1.25)); if(++n > 75) clearInterval(go); }, 600);
+        }
+        setTimeout(function(){ big.classList.remove('on'); }, 20000);
+      }
+      was = L;
+    };
+    tick(); setInterval(tick, 200);
   }
 
   /* ---- ?slots: outline what OBS puts on top of these scenes --------------- */

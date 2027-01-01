@@ -26,6 +26,7 @@ PRISM ships these sets, each its own folder next to modern/ and retro/:
     prism-linocut-night   the same set, easier on the eyes for late streams: same
                    files, with the @night blocks in its CSS switched on and the
                    night-inked pictures (themes/linocut/night/) in place of the day's
+    prism-linocut-nye     the night set dressed for New Year's Eve (@nye blocks, nye/)
 
 Each name must also be listed in stream-manager's config.json "scene_sets"
 for the dashboard to offer it (restart Stream Manager after editing that).
@@ -131,12 +132,14 @@ SETS = {
     "prism-kindling": "kindling",  # seasonal (November); switch to it by hand
     "prism-linocut": "linocut",    # seasonal (December); switch to it by hand
     "prism-linocut-night": "linocut",
+    "prism-linocut-nye": "linocut",      # one night only: New Year's Eve
 }
 
 # Variants: built from another set's source, so there is one theme to maintain.
 # "night" uncomments every /*@night ... @night*/ block in the theme's CSS and
 # takes any picture that themes/<name>/night/ also has from there.
-VARIANTS = {"prism-linocut-night": "night"}
+# Several are applied in order, so New Year's Eve is the night set plus its own.
+VARIANTS = {"prism-linocut-night": ("night",), "prism-linocut-nye": ("night", "nye")}
 
 
 # The source repo keeps shared assets in core/ and data/ and references them
@@ -152,7 +155,7 @@ FLATTEN = [("../../core/", ""), ("../../data/", ""), ("../../fonts/", "fonts/"),
 TEXT_EXT = (".html", ".css", ".js", ".json")
 
 
-def copy_flat(src, dst, variant=None):
+def copy_flat(src, dst, variants=()):
     """Copy a file, rewriting source-layout relative paths for a flat folder."""
     if not src.lower().endswith(TEXT_EXT):
         shutil.copy2(src, dst)
@@ -161,8 +164,9 @@ def copy_flat(src, dst, variant=None):
         body = f.read()
     for a, b in FLATTEN:
         body = body.replace(a, b)
-    if variant and src.lower().endswith(".css"):
-        body = body.replace("/*@%s" % variant, "").replace("@%s*/" % variant, "")
+    if src.lower().endswith(".css"):
+        for v in variants:
+            body = body.replace("/*@%s\n" % v, "\n").replace("@%s*/" % v, "")
     with open(dst, "w", encoding="utf-8", newline="") as f:
         f.write(body)
 
@@ -208,10 +212,17 @@ def plan_set(name):
                 if fn in THEME_SKIP:
                     continue
                 p = os.path.join(tdir, fn)
-                if name in VARIANTS and os.path.isfile(os.path.join(tdir, VARIANTS[name], fn)):
-                    p = os.path.join(tdir, VARIANTS[name], fn)
+                for v in VARIANTS.get(name, ()):
+                    if os.path.isfile(os.path.join(tdir, v, fn)):
+                        p = os.path.join(tdir, v, fn)
                 if os.path.isfile(p):
                     files.append((p, fn))
+            # pictures only a variant has
+            for v in VARIANTS.get(name, ()):
+                have = {d for _, d in files}
+                for fn in sorted(os.listdir(os.path.join(tdir, v))):
+                    if fn not in have:
+                        files.append((os.path.join(tdir, v, fn), fn))
         for asset in THEME_ASSETS:
             p = find(asset)
             (files.append((p, asset)) if p else missing.append(asset))
@@ -250,7 +261,7 @@ def build(name, out, dry):
             continue
         shutil.rmtree(p, ignore_errors=True) if os.path.isdir(p) else os.remove(p)
     for s_, d in files:
-        copy_flat(s_, os.path.join(out, d), VARIANTS.get(name))
+        copy_flat(s_, os.path.join(out, d), VARIANTS.get(name, ()))
     for s_, d in dirs:
         shutil.copytree(s_, os.path.join(out, d))
         # the fonts css is text too; nothing to rewrite today, but keep it consistent

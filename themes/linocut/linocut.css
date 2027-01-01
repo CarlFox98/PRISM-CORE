@@ -155,3 +155,37 @@ html.l-still *, html.l-still *::before{ animation:none !important; transition:no
   --ground:#4a5c7c; --sheet:#1c2740; --text:#d8cdb8; --key:#51668c; --hot:#e58f7d; --cool:#a3b8da;
 }
 @night*/
+
+/* ---- New Year's Eve (prism-linocut-nye): the night set under fireworks.
+   --party:1 wakes the show in linocut-scene.js: fireworks behind the trees,
+   confetti, the countdown to midnight ET and what happens when it gets there. ---- */
+.l-works, .l-front{ inset:0; pointer-events:none; }
+.l-works{ z-index:2; } .l-front{ z-index:3; background-size:100% 100%; }
+.l-burst{ position:absolute; left:0; top:0; width:360px; height:360px; margin:-180px 0 0 -180px; background-size:1080px 360px; background-repeat:no-repeat; will-change:transform,opacity; }
+.l-rise{ position:absolute; left:0; top:0; width:248px; height:40px; margin:-20px 0 0 -236px; transform-origin:236px 20px; background:url("shoot.webp") 0 0/248px 40px no-repeat; will-change:transform,opacity; }
+.l-bits{ inset:0; z-index:41; pointer-events:none; overflow:hidden; }
+.l-bit{ position:absolute; left:0; top:0; width:64px; height:64px; background:url("confetti.webp") var(--bx) 0/768px 64px no-repeat; will-change:transform; }
+.l-midnight{ position:absolute; z-index:10; display:flex; flex-direction:column; align-items:center; gap:2px; padding:12px 26px 14px; --rot:-1.4deg; white-space:nowrap; }
+.l-midnight .t{ font-family:var(--display); font-weight:900; font-size:58px; line-height:1; color:var(--hot); font-variant-numeric:tabular-nums; }
+.l-big.cut::before, .l-midnight.cut::before{ clip-path:none; }   /* their words change size under them */
+.l-midnight.small{ padding:8px 18px 10px; } .l-midnight.small .t{ font-size:34px; } .l-midnight.small .label{ font-size:13px; letter-spacing:2px; }
+.l-big{ position:absolute; z-index:60; left:50%; top:46%; display:flex; flex-direction:column; align-items:center; padding:30px 90px 44px; opacity:0; white-space:nowrap;
+  transform:translate(-50%,-50%) scale(.9); transition:opacity .6s ease-in-out, transform .8s cubic-bezier(.16,1,.3,1); pointer-events:none; }
+.l-big.on{ opacity:1; transform:translate(-50%,-50%); }
+.l-big .n{ font-family:var(--display); font-weight:900; font-size:340px; line-height:1; letter-spacing:-6px; color:var(--hot); font-variant-numeric:tabular-nums; }
+.l-big .w{ font-family:var(--display); font-style:italic; font-weight:600; font-size:56px; color:var(--paper); }
+.l-big .n.hit{ animation:l-hit .7s cubic-bezier(.16,1,.3,1); }
+@keyframes l-hit{ from{ transform:scale(1.35); opacity:.2; } }
+.l-big.side{ left:1138px; top:520px; padding:26px 54px 38px; } .l-big.side .n{ font-size:276px; } .l-big.side .w{ font-size:50px; }   /* clear of chat, the PFP and the links */
+  .l-big.ingame{ top:150px; padding:10px 50px 20px; } .l-big.ingame .n{ font-size:130px; letter-spacing:-2px; } .l-big.ingame .w{ font-size:30px; }
+/*@nye
+:root{
+  --party:1;
+  --paper:#fff0c8; --black:#0a0718; --blue:#34398a; --red:#a8284e;
+  --ground:#54589c; --sheet:#171334; --text:#fff0c8; --key:#c9943c; --hot:#ffcd60; --cool:#a9c8ff;
+}
+.title, .mark{ color:#ffcd60 !important; }
+.who .ring::before{ background:#c9943c; }
+.goal .fill{ background:#ffcd60 !important; }
+.cut:not(.red):not(.outline):not(.credit)::before{ box-shadow:inset 0 0 0 4px #c9943c; }   /* gold edges, so the dark slips stand off the sky */
+@nye*/
