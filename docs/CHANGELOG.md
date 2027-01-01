@@ -18,6 +18,9 @@ New Year's Eve.
 ### Changed
 - The sky-gazing fox is animated at 60 fps like the other poses.
 
+### Fixed
+- Wallpaper: a long quote ran behind the fox; the card now sits in front.
+
 ## [2.11.0] - 2026-12-22
 
 Linocut Winter comes alive, and gets a night version.

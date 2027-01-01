@@ -424,6 +424,7 @@
       slip.innerHTML = '<span class="label"></span><span class="t"></span>';
     }
     var show = function(n, text){
+      if(!slip) return;              /* the wallpaper leaves the numbers to midnight.html above it */
       if(!big){ big = el('div', 'l-big cut' + (!stage.dataset.linocut ? ' ingame' : stage.dataset.linocut === 'wallpaper' ? '' : ' side')); big.innerHTML = '<span class="n"></span><span class="w"></span>'; void big.offsetWidth; }
       var d = big.firstChild; d.textContent = n; big.lastChild.textContent = text; d.classList.remove('hit'); void d.offsetWidth; d.classList.add('hit'); big.classList.add('on');
     };
@@ -444,7 +445,7 @@
           var sky12 = spots.length ? spots : [[330, 200, .8], [1590, 210, .8], [620, 130, .6], [1300, 130, .6]], n = 0;
           var go = setInterval(function(){ var s = sky12[n % sky12.length]; launch(Math.round(s[0] + r(-90, 90)), Math.round(s[1] + r(-50, 60)), s[2] * r(.9, 1.25)); if(++n > 75) clearInterval(go); }, 600);
         }
-        setTimeout(function(){ big.classList.remove('on'); }, 20000);
+        setTimeout(function(){ if(big) big.classList.remove('on'); }, 20000);
       }
       was = L;
     };
