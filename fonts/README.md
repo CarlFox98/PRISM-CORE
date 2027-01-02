@@ -12,3 +12,6 @@ this folder, so fonts are configured in one place.
 
 Fonts used: **Space Grotesk** (400/500/600/700) and **JetBrains Mono**
 (500/600/700), served by Google Fonts under the Open Font License.
+
+**Inter** (FoxOS) is one variable file per script range, `inter-var-1` (Latin) and
+`inter-var-2` (Latin Extended), weights 100-900. Licence: `inter-LICENSE.txt`.

@@ -1,0 +1,77 @@
+/* ============================================================
+   PRISM 2.13 FOXOS · interactive redeem theme
+   Restyles Stream Manager's coin flip / 50-50, Lucky + Risky wheel, slots,
+   hype, featured viewers and active-effect chips (static/interactive/*.html),
+   which load it from /overlays/active/. Only restyles: markup, timing and
+   the .show transitions stay the overlays' own. Never @import here: this
+   file is re-read every 60s.
+   ============================================================ */
+:root{
+  --ink:#fff; --ink-soft:rgba(255,255,255,.82);
+  --c1:#ffb066; --c2:#f28a35; --c3:#8b95ff; --c4:#ff6a5f; --c5:#ffd56b;
+  --fx-pop:cubic-bezier(.2,1.3,.35,1);
+  --fx-kit:foxos;
+  /* wheel canvas tokens (read by wheel.html) */
+  --wheel-style:flat; --wheel-font:'Inter',sans-serif; --wheel-weight:700; --wheel-ink:#fff;
+  --wheel-stroke:#1e1e1e; --wheel-stroke-w:4; --wheel-ring:#4a4a50; --wheel-ring-w:10;
+  --wheel-palette:#c75a14,#2b6b80,#5b4bb0,#2e7d4a,#a33a57,#3a5fb0; --wheel-case:none;
+  --wheel-lucky:#2e7d4a; --wheel-risky:#b0382f; --wheel-ring-risky:#ff6a5f;
+  /* hype accents per kind (read by hype.html) */
+  --hype-raid:#e0455f; --hype-bits:#7a5cf0; --hype-sub:#f28a35; --hype-follow:#28a745; --hype-firstchat:#2b88a8;
+}
+@supports (animation-timing-function:linear(0,1)){ :root{ --fx-pop:linear(0,0.0413,0.1426,0.2753,0.4185,0.5576,0.6831,0.7901,0.8766,0.9429,0.9909,1.0232,1.0426,1.052,1.0542,1.0515,1.0457,1.0384,1.0306,1.0231,1.0164,1.0107,1.0062,1.0027,1.0002,0.9986,0.9976,0.9971,0.9971,0.9972,0.9976,0.998,0.9984,0.9988,1); } }
+html,body{ font-family:'Inter','Segoe UI',sans-serif; letter-spacing:-.01em; }
+
+/* ---------- the shared card: a window that springs open ---------- */
+.ov .card,.ov .banner{ padding:0; border:0; border-radius:34px; overflow:hidden; animation:none; -webkit-backdrop-filter:none; backdrop-filter:none;
+  background:#232326; box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.18),inset 0 1.5px 0 rgba(255,255,255,.3),0 0 0 1px #000,0 34px 80px rgba(0,0,0,.6);
+  transform:translateY(90px) scale(.66); transition:opacity .25s ease,transform .85s var(--fx-pop); }
+.ov .card.show,.ov .banner.show{ transform:none; }
+.ov .card::before{ content:""; position:absolute; left:28px; top:28px; width:20px; height:20px; border-radius:50%; z-index:4; background:#ff5f57; box-shadow:32px 0 0 #febc2e,64px 0 0 #28c840; }
+.ov .card-inner,.ov-slots .inner,.ov-hype .inner{ background:none; border-radius:34px; }
+.ov .eyebrow{ padding:0; background:none; color:var(--ink-soft); font-size:26px; font-weight:650; letter-spacing:0; text-transform:none; text-shadow:none; filter:none; } .ov .eyebrow .dot{ display:none; }
+.ov .result,.ov .title,.ov .winner .label,.ov-hype .headline{ font-family:inherit; font-weight:740; letter-spacing:-.03em; background:none; -webkit-background-clip:border-box; background-clip:border-box; -webkit-text-fill-color:#fff; color:#fff; filter:none; animation:none; text-shadow:none; }
+.ov .who{ padding:7px 24px 8px; border:0; border-radius:24px; animation:none; background:rgba(255,255,255,.12); color:var(--ink-soft); font-size:25px; font-weight:500; letter-spacing:0; } .ov .who b{ color:#fff; font-weight:700; }
+
+/* ---------- coin flip ---------- */
+.ov-coinflip .card{ width:600px; overflow:visible; } .ov-coinflip .card-inner{ padding:30px 44px 46px; gap:22px; }
+.ov-coinflip .face{ background:linear-gradient(160deg,#ffcf7d,#e2821f 60%,#b95510); color:#5a2804; font-family:inherit; font-weight:760; font-size:32px; letter-spacing:-.01em; text-transform:none; text-shadow:0 1px 0 rgba(255,235,200,.5); box-shadow:inset 0 3px 2px rgba(255,255,255,.55),inset 0 -4px 5px rgba(90,35,0,.35); }
+.ov-coinflip .face .inner{ width:calc(100% - 34px); height:calc(100% - 34px); background:linear-gradient(340deg,#ffcb76,#e88c2c); box-shadow:inset 0 2px 5px rgba(90,40,0,.4); }
+.ov-coinflip .coin{ filter:none; } .ov-coinflip .result{ font-size:72px; }
+.ov-coinflip .card.lose .result{ -webkit-text-fill-color:#ff9c94; color:#ff9c94; }
+
+/* ---------- wheel ---------- */
+.ov-wheel .card-inner{ padding:30px 52px 44px; } .ov-wheel .title{ font-size:58px; }
+.ov-wheel .card.risky .eyebrow{ color:#ff9c94; }
+.ov-wheel canvas{ filter:none; border-radius:50%; box-shadow:0 12px 30px rgba(0,0,0,.5); }   /* never a filter: the canvas redraws every frame of the spin */
+.ov-wheel .hub{ width:98px; height:98px; border:0; animation:none; background:linear-gradient(#4a4a50,#242428); box-shadow:inset 0 1.5px 1px rgba(255,255,255,.5),0 0 0 5px #1e1e1e,0 8px 16px rgba(0,0,0,.5); } .ov-wheel .hub .glyph{ font-size:42px; filter:none; }
+.ov-wheel .pointer{ top:-14px; border-left-width:20px; border-right-width:20px; border-top:40px solid #fff; filter:none; }
+.ov-wheel .winner .label{ font-size:44px; max-width:640px; line-height:1.14; }
+
+/* ---------- slots ---------- */
+.ov-slots .inner{ padding:30px 50px 46px; }
+.ov-slots .reel{ border:0; border-radius:24px; background:#131315; box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.14),inset 0 3px 10px rgba(0,0,0,.6); } .ov-slots .reels{ gap:20px; }
+.ov-slots .reel::before{ background:linear-gradient(#131315,rgba(19,19,21,0)); } .ov-slots .reel::after{ background:linear-gradient(rgba(19,19,21,0),#131315); }
+.ov-slots .card.win{ background:linear-gradient(#5a3312,#2a2019); } .ov-slots .result{ font-size:54px; }
+
+/* ---------- hype: a notification, top right, clear of the game ---------- */
+.ov-hype .stage{ align-items:flex-start; justify-content:flex-end; padding:24px; }
+.ov-hype .banner{ width:640px; min-width:0; border-radius:34px; background:rgba(36,36,42,.96); transform:translateX(720px); transition:opacity .25s ease,transform .85s var(--fx-pop); }
+.ov-hype .banner.show{ transform:none; }
+.ov-hype .inner{ display:grid; grid-template-columns:92px 1fr; column-gap:22px; row-gap:0; padding:22px 28px 22px 22px; text-align:left; align-items:center; }
+.ov-hype .emoji{ grid-row:1/4; width:92px; height:92px; border-radius:22px; display:grid; place-items:center; font-size:48px; background:linear-gradient(rgba(255,255,255,.28),rgba(255,255,255,0)),var(--accent); box-shadow:inset 0 1.5px 1px rgba(255,255,255,.5),0 6px 14px rgba(0,0,0,.4); }
+.ov-hype .banner.show .emoji{ animation:fx-hop 1.3s linear .35s 1; }
+@keyframes fx-hop{ 0%,45%,80%,100%{ transform:none; animation-timing-function:cubic-bezier(.2,.7,.4,1); } 22%{ transform:translateY(-15px) scale(1.06); animation-timing-function:cubic-bezier(.6,0,.8,.3); } 62%{ transform:translateY(-7px); animation-timing-function:cubic-bezier(.6,0,.8,.3); } }
+.ov-hype .kind{ font-size:21px; font-weight:600; letter-spacing:0; text-transform:none; color:rgba(255,255,255,.72); text-shadow:none; }
+.ov-hype .headline{ font-size:36px; line-height:1.15; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .ov-hype .sub{ font-size:25px; letter-spacing:0; color:rgba(255,255,255,.9); }
+
+/* ---------- featured viewers (Starting Soon): above the chat window ---------- */
+.ov-featured{ --feat-top:56px; --feat-right:auto; --feat-left:28px; --feat-dir:row; --feat-align:flex-start; --feat-gap:10px; --feat-avatar:44px; --feat-name-max:156px; }
+.ov-featured .feat{ gap:8px; }
+.ov-featured .feat-title{ font-size:21px; font-weight:650; letter-spacing:0; text-transform:none; color:#fff; text-shadow:0 1px 6px rgba(0,0,0,.8); }
+.ov-featured .fv{ border:0; border-radius:29px; padding:7px 20px 7px 7px; gap:11px; background:rgba(30,38,52,.9); -webkit-backdrop-filter:none; backdrop-filter:none; box-shadow:inset 0 1.5px 0 rgba(255,255,255,.4),inset 0 0 0 1px rgba(255,255,255,.14),0 8px 20px rgba(0,0,0,.35); }
+.ov-featured .fv img,.ov-featured .fv .fv-letter{ box-shadow:none; background:linear-gradient(var(--c2),#b94a10); color:#fff; } .ov-featured .fv-name{ font-size:22px; font-weight:600; }
+
+/* ---------- active-effect chips ---------- */
+.ov-status .chip{ border:0; border-radius:26px; padding:9px 10px 9px 24px; background:rgba(34,34,39,.95); color:#fff; font-weight:600; box-shadow:inset 0 1.5px 0 rgba(255,255,255,.4),inset 0 0 0 1px rgba(255,255,255,.14),0 10px 24px rgba(0,0,0,.4); }
+.ov-status .chip .t{ padding:3px 15px; border-radius:17px; background:var(--c2); color:#2a1000; font-family:inherit; font-weight:700; } .ov-status .chip.ending .t{ background:#ff6a5f; }

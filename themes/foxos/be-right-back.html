@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>PRISM FoxOS: Be Right Back</title>
+<link rel="stylesheet" href="foxos.css">
+<style>
+/* A video call, on hold: he switches the mic and camera off and wanders away. */
+.call{ left:780px; top:66px; width:1116px; height:788px; background:#14101c; }
+.blob{ position:absolute; border-radius:50%; will-change:transform; }
+.blob.a{ left:-240px; top:-260px; width:1100px; height:1000px; background:radial-gradient(closest-side,rgba(226,97,28,.62),rgba(226,97,28,0)); animation:b1 14s ease-in-out infinite alternate; }
+.blob.b{ left:420px; top:120px; width:1100px; height:1000px; background:radial-gradient(closest-side,rgba(74,60,190,.72),rgba(74,60,190,0)); animation:b2 17s ease-in-out infinite alternate; }
+.blob.c{ left:60px; top:360px; width:900px; height:800px; background:radial-gradient(closest-side,rgba(32,128,140,.6),rgba(32,128,140,0)); animation:b3 12s ease-in-out infinite alternate; }
+@keyframes b1{ to{ transform:translate(300px,140px) scale(1.15); } } @keyframes b2{ to{ transform:translate(-320px,-220px) scale(.9); } } @keyframes b3{ to{ transform:translate(360px,-160px) scale(1.2); } }
+.ctr{ position:absolute; inset:78px 0 130px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+.ava{ position:relative; width:262px; height:262px; }
+.ava img{ position:relative; width:100%; height:100%; border-radius:50%; background:#dcdcff; box-shadow:0 0 0 5px rgba(255,255,255,.3),0 20px 60px rgba(0,0,0,.55); }
+.ava i{ position:absolute; inset:0; border-radius:50%; border:4px solid rgba(255,255,255,.75); opacity:0; animation:hold 4.8s cubic-bezier(.2,.5,.4,1) infinite; }
+.ava i:nth-child(2){ animation-delay:1.6s; } .ava i:nth-child(3){ animation-delay:3.2s; }
+@keyframes hold{ 0%{ opacity:.6; transform:scale(1); } 100%{ opacity:0; transform:scale(1.72); } }
+.ctr h1{ font-size:98px; font-weight:740; line-height:1; letter-spacing:-.04em; margin:40px 0 16px; text-shadow:0 6px 30px rgba(0,0,0,.4); }
+.line{ position:relative; height:42px; width:1000px; font-size:30px; color:var(--ink2); }
+.line span{ position:absolute; inset:0; transition:opacity .45s,transform .7s var(--out); opacity:0; transform:translateY(22px); } .line span.cur{ opacity:1; transform:none; } .line span.out{ opacity:0; transform:translateY(-22px); }
+.ctl{ position:absolute; left:50%; bottom:30px; margin-left:-243px; width:486px; height:100px; border-radius:50px; display:flex; align-items:center; gap:16px; padding:0 0 0 15px; background:rgba(38,36,48,.82); box-shadow:inset 0 1.5px 0 rgba(255,255,255,.4),inset 0 0 0 1px rgba(255,255,255,.13),0 14px 36px rgba(0,0,0,.4); }
+.cb{ position:relative; width:70px; height:70px; border-radius:50%; background:rgba(255,255,255,.2); display:grid; place-items:center; transition:transform .5s var(--snap); } .cb svg{ width:36px; }
+.cb::before{ content:""; position:absolute; inset:0; border-radius:50%; background:#fff; opacity:0; transition:opacity .2s; } .cb svg{ position:relative; }
+.slash{ stroke-dasharray:28; stroke-dashoffset:28; transition:stroke-dashoffset .35s ease-out; }
+.cb.off{ color:#1c1c1e; } .cb.off::before{ opacity:1; } .cb.off .slash{ stroke-dashoffset:0; } .cb.press{ transform:scale(.84); }
+.steam{ animation:steam 2.6s ease-in-out infinite; } @keyframes steam{ 0%{ opacity:0; transform:translateY(2px); } 50%{ opacity:1; } 100%{ opacity:0; transform:translateY(-2px); } }
+.away{ flex:1; font-weight:650; font-size:27px; font-variant-numeric:tabular-nums; text-align:center; padding-right:18px; }
+</style>
+</head>
+<body data-scene="brb" data-desk="wall menubar chat dock notes" data-sfx="open hold switch notify">
+<div class="win call in" style="--d:.16s;--from:translate(40px,420px) scale(.3)">
+  <div class="blob a"></div><div class="blob b"></div><div class="blob c"></div>
+  <div class="bar clear"><span data-art="lights"></span><b class="js-name">NeoTheFox98</b></div>
+  <div class="ctr">
+    <div class="ava"><i></i><i></i><i></i><img class="js-avatar" alt=""></div>
+    <h1>Be Right Back</h1>
+    <div class="line" id="line"><span class="cur">Neo paused the video. Back in a few.</span><span>Fetching snacks. This may take a few trips.</span><span>Good time to stretch, drink some water, blink.</span><span>Avatar art by Yushy_Norev</span></div>
+  </div>
+  <div class="ctl"><div class="cb" id="mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="on1" d="M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/><path class="slash" d="M4 3l16 18"/></svg></div><div class="cb" id="cam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="13" height="12" rx="3.5"/><path d="M15 11l6-4v10l-6-4"/><path class="slash" d="M3 3l17 18"/></svg></div><div class="cb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10h1.5a2.5 2.5 0 0 1 0 6H17"/><path class="steam" d="M8 3v2.5M12.5 3v2.5"/></svg></div><div class="away">Away <span id="away">00:00</span></div></div>
+</div>
+<script src="../../core/prism-config.js"></script>
+<script src="foxos.js"></script>
+<script src="../../core/prism-engine.js"></script>
+<script>
+(function(){
+  var t0 = Date.now(), away = document.getElementById('away'), spans = document.querySelectorAll('#line span'), at = 0;
+  function two(n){ return (n < 10 ? '0' : '') + n; }
+  setInterval(function(){ var s = Math.floor((Date.now() - t0) / 1000); away.textContent = two(Math.floor(s / 60)) + ':' + two(s % 60); }, 500);
+  function off(id, ms){ var el = document.getElementById(id);
+    if(FOXOS.still){ el.classList.add('off'); return; }
+    FOXOS.later(function(){ el.classList.add('press'); FOXOS.play('switch'); FOXOS.later(function(){ el.classList.remove('press'); el.classList.add('off'); }, 130); }, ms); }
+  FOXOS.ready(function(){ FOXOS.play('open'); off('mic', 1500); off('cam', 2150); FOXOS.later(function(){ FOXOS.play('hold'); }, 2700); });
+  if(!FOXOS.still) setInterval(function(){
+    spans[at].className = 'out'; var old = spans[at]; FOXOS.later(function(){ old.className = ''; }, 800);
+    at = (at + 1) % spans.length; spans[at].className = 'cur';
+  }, 8000);
+})();
+</script>
+</body>
+</html>

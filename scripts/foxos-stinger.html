@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>FoxOS stinger, drawn by foxos-stinger.mjs</title>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script>
+/* Sheets of the wallpaper's colours sweep up across the screen, the wallpaper
+   follows, the fox lands on it, and it all sweeps off again. draw(t) paints
+   the moment t (seconds); the screen is fully covered from 1.34 to 1.70. */
+var g = document.getElementById('c').getContext('2d'), A = -32 * Math.PI / 180, R = 1230;
+var SHEETS = [['#1f7f86', '#0a2c3a'], ['#4a3fa8', '#181238'], ['#f08a36', '#7c2a14'], ['#f3ddc4', '#a07d62']], wall = new Image(), fox = new Image();
+function ease(x){ x = Math.max(0, Math.min(1, x)); return x < .5 ? 8 * x * x * x * x : 1 - Math.pow(-2 * x + 2, 4) / 2; }
+function spring(x){ return x <= 0 ? 0 : 1 - Math.exp(-7.5 * x) * (Math.cos(15 * x) + .5 * Math.sin(15 * x)); }
+function edge(i, t){ return [-R + 2 * R * ease((t - .06 - i * .1) / .86), -R + 2 * R * ease((t - 1.7 - (4 - i) * .1) / .84)]; }
+function wave(v, i, t){ return 62 * Math.sin(v / 300 + i * 1.3 + t * 2.4) + 26 * Math.sin(v / 140 - t * 3 + i); }
+/* the strip between the leaving edge and the arriving one */
+function trace(i, t, e){
+  g.beginPath();
+  for(var v = -R; v <= R; v += 30) g.lineTo(e[0] + wave(v, i, t), v);
+  for(v = R; v >= -R; v -= 30) g.lineTo(e[1] + wave(v, i, t), v);
+  g.closePath();
+}
+function draw(t){
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 1920, 1080);
+  for(var i = 0; i < 5; i++){
+    var e = edge(i, t); if(e[0] - e[1] < 1) continue;
+    g.save(); g.translate(960, 540); g.rotate(A); trace(i, t, e);
+    g.save(); g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 46; g.fillStyle = '#0b0d18'; g.fill(); g.restore();
+    g.clip();
+    if(i < 4){
+      var f = g.createLinearGradient(e[0] - 900, 0, e[0] + 60, 0); f.addColorStop(0, SHEETS[i][1]); f.addColorStop(1, SHEETS[i][0]);
+      g.fillStyle = f; g.fillRect(-R - 200, -R, 2 * R + 400, 2 * R);
+    } else {
+      g.save(); g.rotate(-A); g.translate(-960, -540); g.drawImage(wall, 0, 0, 1920, 1080);
+      var s = spring(t - .98), out = Math.max(0, Math.min(1, (t - 1.72) / .3));
+      if(s > 0){ g.translate(960, 540); s *= 1 + .1 * out; g.scale(s, s); g.globalAlpha = Math.min(1, (t - .98) / .08); g.drawImage(fox, -200, -200, 400, 400); }
+      g.restore();
+    }
+    trace(i, t, e); g.lineWidth = 5; g.strokeStyle = 'rgba(255,255,255,.42)'; g.stroke();
+    g.restore();
+  }
+}
+function load(img, src){ return new Promise(function(ok, no){ img.onload = ok; img.onerror = no; img.src = src; }); }
+async function setup(foxSvg, wallUrl){
+  var inner = foxSvg.replace('<svg ', '<svg x="90" y="90" width="220" height="220" xmlns="http://www.w3.org/2000/svg" ');
+  var tile = '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 400 400"><defs><linearGradient id="t" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#2f6f86"/><stop offset="1" stop-color="#12283f"/></linearGradient><filter id="s" x="-.3" y="-.3" width="1.6" height="1.7"><feDropShadow dx="0" dy="16" stdDeviation="18" flood-opacity=".55"/></filter></defs>' +
+    '<rect x="60" y="60" width="280" height="280" rx="66" fill="url(#t)" filter="url(#s)"/><rect x="62" y="62" width="276" height="276" rx="64" fill="none" stroke="#ffffff66" stroke-width="3"/>' + inner + '</svg>';
+  await Promise.all([load(wall, wallUrl), load(fox, 'data:image/svg+xml,' + encodeURIComponent(tile))]);
+}
+function frame(t){ draw(t); return document.getElementById('c').toDataURL('image/png').slice(22); }
+</script>

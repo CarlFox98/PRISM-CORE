@@ -8,7 +8,8 @@
     "test:chat": "node scripts/test-chat-overlay.mjs",
     "test:kindling": "node scripts/test-kindling.mjs",
     "deploy:chat": "python scripts/deploy-chat.py",
-    "test:linocut": "node scripts/test-linocut.mjs"
+    "test:linocut": "node scripts/test-linocut.mjs",
+    "test:foxos": "node scripts/test-foxos.mjs"
   },
   "devDependencies": {
     "playwright": "^1.66.1"
