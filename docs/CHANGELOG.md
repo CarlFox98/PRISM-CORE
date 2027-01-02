@@ -3,6 +3,11 @@
 All notable changes to PRISM. Loosely follows [Keep a Changelog](https://keepachangelog.com)
 and [Semantic Versioning](https://semver.org).
 
+## [2.13.1] - 2027-01-01
+
+### Fixed
+- **FoxOS chat:** dark username colours (deep red, purple, navy) were hard to read on the dark window. They keep their hue and are lightened until they read.
+
 ## [2.13.0] - 2027-01-01
 
 FoxOS: January's set, a dark desktop that moves and makes sounds.
