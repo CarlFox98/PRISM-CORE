@@ -36,6 +36,8 @@ html[data-align="right"] .pc-inner{ border:0 }
 
 .pc-meta{ margin:0 0 5px 20px; max-width:560px }
 .pc-name{ font-weight:650; color:var(--user-color, var(--pc-ink)) }
+/* Twitch lets people pick near-black names. Keep the hue, lift the lightness until it reads on the dark window. */
+@supports (color:oklch(from red l c h)){ .pc-item:not(.pc-event) .pc-name{ color:oklch(from var(--user-color, #f5f5f7) max(l, .74) c h) } .pc-broadcaster .pc-name, .pc-item.pc-broadcaster:not(.pc-event) .pc-name{ color:#fff } }
 .pc-badge{ width:22px; height:22px; border-radius:5px }
 .pc-body{ padding:12px 22px 13px; border-radius:26px 26px 26px 8px; background:var(--pc-panel) }
 .pc-reply{ margin:0 0 5px 20px; font-size:20px }
