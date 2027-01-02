@@ -3,6 +3,17 @@
 All notable changes to PRISM. Loosely follows [Keep a Changelog](https://keepachangelog.com)
 and [Semantic Versioning](https://semver.org).
 
+## [2.12.1] - 2027-01-01
+
+### Added
+- **Branding 2.0, 2.1 and 2.2** with their sources: Soft Holo banners, About panel headers, reward icons and the Fox Coin. `branding/README.md` lists them, credits the artists and says what stays out of the repo.
+
+### Changed
+- The FAQ and schedule panels link X, YouTube and the Discord.
+
+### Removed
+- The 1.x profile and offline banners, replaced by the sets above.
+
 ## [2.12.0] - 2026-12-31
 
 New Year's Eve.

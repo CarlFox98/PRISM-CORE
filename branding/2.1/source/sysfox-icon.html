@@ -1,0 +1,8 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><style>:root{--bg:#1A1030;--ink:#FFF7F0;--lilac:#C8B6FF;--butter:#FFD9A0;--mint:#9FF3D6;--peach:#FFB5A7;--shadow:rgba(10,4,24,0.55);--iris:conic-gradient(from 200deg,#9FF3D6,#9CC9FF,#C8B6FF,#FFB5CF,#FFD9A0,#9FF3D6)}*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:512px;height:512px;overflow:hidden;background:var(--bg)}
+.stage{position:relative;width:512px;height:512px;background:radial-gradient(circle at 28% 22%,rgba(159,243,214,.32),transparent 55%),radial-gradient(circle at 78% 82%,rgba(255,181,167,.30),transparent 55%),var(--bg)}
+.ring{position:absolute;left:36px;top:36px;width:440px;height:440px;border-radius:50%;padding:16px;background:var(--iris)}
+.in{width:100%;height:100%;border-radius:50%;background:#2a1d48;border:9px solid var(--bg);display:flex;align-items:center;justify-content:center}
+.in svg{width:210px;height:210px;fill:var(--ink);transform:rotate(-8deg);filter:drop-shadow(8px 9px 0 rgba(10,4,24,.55))}
+.bell{position:absolute;right:92px;top:88px;width:92px;height:92px;border-radius:50%;background:var(--butter);border:9px solid var(--bg);box-shadow:6px 6px 0 var(--shadow)}
+</style></head><body><div class="stage"><div class="ring"><div class="in"><svg viewBox="0 0 64 64"><ellipse cx="14" cy="26" rx="7" ry="9"/><ellipse cx="26" cy="14" rx="7" ry="9"/><ellipse cx="40" cy="14" rx="7" ry="9"/><ellipse cx="52" cy="26" rx="7" ry="9"/><path d="M32 30c-10 0-18 10-18 18 0 7 6 10 12 8 3-1 4-2 6-2s3 1 6 2c6 2 12-1 12-8 0-8-8-18-18-18z"/></svg></div></div><div class="bell"></div></div></body></html>

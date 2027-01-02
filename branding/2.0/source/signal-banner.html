@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8">
+<link rel="stylesheet" href="../../../fonts/prism-fonts.css">
+<style>
+:root{
+  --bg:#04090D; --ink:#DDF7F4; --soft:#A9D8D3; --dim:#6FA7A2;
+  --cy:#5CF2E3; --mg:#FF5FA2; --am:#FFC857;
+  --panel:rgba(6,20,24,0.86); --line:rgba(92,242,227,0.35);
+  --display:'Chakra Petch',sans-serif; --mono:'JetBrains Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1200px;height:480px;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--display);-webkit-font-smoothing:antialiased}
+.stage{position:relative;width:1200px;height:480px;overflow:hidden;background-color:var(--bg);
+  background-image:linear-gradient(rgba(92,242,227,0.07) 1px,transparent 1px),linear-gradient(90deg,rgba(92,242,227,0.07) 1px,transparent 1px);background-size:40px 40px}
+.stage::before{content:"";position:absolute;inset:0;background:radial-gradient(560px 360px at 28% 50%,rgba(92,242,227,0.13),transparent 70%),radial-gradient(480px 340px at 86% 60%,rgba(255,95,162,0.12),transparent 70%)}
+.stage::after{content:"";position:absolute;inset:0;z-index:9;background:repeating-linear-gradient(0deg,rgba(0,0,0,0.20) 0,rgba(0,0,0,0.20) 1px,transparent 1px,transparent 4px)}
+.stage>*{position:absolute;z-index:2}
+.corner{width:44px;height:44px;border:0 solid var(--cy)}
+.tl{left:28px;top:28px;border-left-width:3px;border-top-width:3px}.tr{right:28px;top:28px;border-right-width:3px;border-top-width:3px}
+.bl{left:28px;bottom:28px;border-left-width:3px;border-bottom-width:3px}.br{right:28px;bottom:28px;border-right-width:3px;border-bottom-width:3px}
+.bar{left:92px;right:92px;display:flex;justify-content:space-between;font-family:var(--mono);font-size:16px;letter-spacing:3px;color:var(--dim);text-transform:uppercase}
+.top{top:46px}.bot{bottom:46px}
+.state{display:inline-flex;align-items:center;gap:10px}
+.state::before{content:"";width:10px;height:10px;background:currentColor;box-shadow:0 0 10px currentColor}
+.mg{color:var(--mg)}.cy{color:var(--cy)}
+
+.hero{left:88px;top:120px}
+.label{font-family:var(--mono);font-size:17px;letter-spacing:4px;color:var(--dim);text-transform:uppercase}
+.name{margin-top:10px;font-weight:700;font-size:86px;letter-spacing:2px;line-height:1;text-transform:uppercase}
+.name .c{color:var(--cy);text-shadow:0 0 30px rgba(92,242,227,0.45)}
+.rule{margin-top:20px;display:flex;gap:6px}
+.rule i{display:block;width:36px;height:8px;background:var(--cy);box-shadow:0 0 8px rgba(92,242,227,.5)}
+.rule i.off{background:rgba(92,242,227,.15);box-shadow:none}
+.rule i.m{background:var(--mg);box-shadow:0 0 8px rgba(255,95,162,.5)}
+.tags{margin-top:22px;display:flex;gap:12px}
+.t{font-family:var(--mono);font-size:18px;letter-spacing:2px;text-transform:uppercase;padding:8px 14px;border:1px solid var(--line);background:var(--panel);color:var(--soft);
+  clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%)}
+.t b{color:var(--cy);font-weight:500}
+.t.m{border-color:rgba(255,95,162,.55)} .t.m b{color:var(--mg)}
+
+.pfp{right:120px;top:88px;width:250px;height:250px;padding:4px;background:var(--cy);
+  clip-path:polygon(26px 0,100% 0,100% calc(100% - 26px),calc(100% - 26px) 100%,0 100%,0 26px)}
+.pfp img{width:100%;height:100%;object-fit:cover;display:block;clip-path:polygon(24px 0,100% 0,100% calc(100% - 24px),calc(100% - 24px) 100%,0 100%,0 24px)}
+.pfp::after{content:"";position:absolute;inset:4px;background:repeating-linear-gradient(0deg,rgba(4,9,13,0.18) 0,rgba(4,9,13,0.18) 1px,transparent 1px,transparent 3px);
+  clip-path:polygon(24px 0,100% 0,100% calc(100% - 24px),calc(100% - 24px) 100%,0 100%,0 24px)}
+.credit{right:120px;top:350px;width:250px;display:flex;justify-content:space-between;font-family:var(--mono);font-size:15px;letter-spacing:2px;color:var(--dim)}
+.credit b{color:var(--ink);font-weight:500;letter-spacing:1px}
+.credit .k{text-transform:uppercase}
+</style></head>
+<body><div class="stage">
+  <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+  <div class="bar top"><span>PRISM//SIGNAL · CH.NEOTHEFOX98</span><span class="state cy">Uplink ready</span></div>
+
+  <div class="hero">
+    <div class="label">&gt; callsign</div>
+    <div class="name">NeoTheFox<span class="c">98</span></div>
+    <div class="rule"><i></i><i></i><i></i><i></i><i></i><i class="m"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i></div>
+    <div class="tags"><span class="t"><b>01</b> variety streamer</span><span class="t m"><b>02</b> certified fox</span></div>
+  </div>
+
+  <div class="pfp"><img src="avatar.png" alt=""></div>
+  <div class="credit"><span class="k">// art</span><b>Yushy_Norev</b></div>
+
+  <div class="bar bot"><span>&gt; follow to get pinged when the signal goes live</span><span class="state mg">Rec</span></div>
+</div>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></symbol>
+<symbol id="i-yt" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></symbol>
+<symbol id="i-tg" viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 1 0 24 12 12 12 0 0 0 11.944 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></symbol>
+<symbol id="i-steam" viewBox="0 0 24 24"><path d="M11.979 0C5.678 0 .511 4.86.022 11.037l6.432 2.658c.545-.371 1.203-.59 1.912-.59.063 0 .125.004.188.006l2.861-4.142V8.91c0-2.495 2.028-4.524 4.524-4.524 2.494 0 4.524 2.031 4.524 4.527s-2.03 4.525-4.524 4.525h-.105l-4.076 2.911c0 .052.004.105.004.159 0 1.875-1.515 3.396-3.39 3.396-1.635 0-3.016-1.173-3.331-2.727L.436 15.27C1.862 20.307 6.486 24 11.979 24c6.627 0 11.999-5.373 11.999-12S18.605 0 11.979 0zM7.54 18.21l-1.473-.61c.262.543.714.999 1.314 1.25 1.297.539 2.793-.076 3.332-1.375.263-.63.264-1.319.005-1.949s-.75-1.121-1.377-1.383c-.624-.26-1.29-.249-1.878-.03l1.523.63c.956.4 1.409 1.5 1.009 2.455-.397.957-1.497 1.41-2.454 1.012H7.54zm11.415-9.303c0-1.662-1.353-3.015-3.015-3.015-1.665 0-3.015 1.353-3.015 3.015 0 1.665 1.35 3.015 3.015 3.015 1.663 0 3.015-1.35 3.015-3.015zm-5.273-.005c0-1.252 1.013-2.266 2.265-2.266 1.249 0 2.266 1.014 2.266 2.266 0 1.251-1.017 2.265-2.266 2.265-1.253 0-2.265-1.014-2.265-2.265z"/></symbol>
+<symbol id="i-tw" viewBox="0 0 24 24"><path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0 1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"/></symbol>
+<symbol id="i-paw" viewBox="0 0 64 64"><ellipse cx="14" cy="26" rx="7" ry="9"/><ellipse cx="26" cy="14" rx="7" ry="9"/><ellipse cx="40" cy="14" rx="7" ry="9"/><ellipse cx="52" cy="26" rx="7" ry="9"/><path d="M32 30c-10 0-18 10-18 18 0 7 6 10 12 8 3-1 4-2 6-2s3 1 6 2c6 2 12-1 12-8 0-8-8-18-18-18z"/></symbol>
+<symbol id="i-brush" viewBox="0 0 24 24"><path d="M20.7 2.3a1 1 0 0 0-1.4 0L9.8 11.8l2.4 2.4 9.5-9.5a1 1 0 0 0 0-1.4zM7.5 13.6c-1.9 0-3.4 1.5-3.4 3.4 0 1.3-1.1 2.3-2.1 2.6 1 1.4 2.8 2.4 4.6 2.4 2.5 0 4.5-2 4.5-4.5 0-.5-.1-.9-.2-1.3z"/></symbol>
+</defs></svg>
+
+</body></html>
