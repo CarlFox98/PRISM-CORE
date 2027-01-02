@@ -75,23 +75,40 @@ html,body{ width:100%; height:100%; overflow:hidden; background:transparent;
 <!-- Set theme: follows the set chosen in the Stream Manager dashboard. Every set
      ships this file (the holo set's is empty, which leaves the built-in look), and
      it is re-read every 60s so switching sets restyles this source without a refresh.
-     A failed load keeps whatever theme is already applied. -->
-<link rel="stylesheet" id="prism-theme" href="http://localhost:5000/overlays/active/nowplaying-theme.css">
+     A failed load keeps whatever theme is already applied. Until the first one
+     lands (Stream Manager is often not answering yet when OBS opens) it retries
+     after 1, 2, 4, then every 8s, and the card stays hidden for up to 30s so the
+     built-in look does not flash. Without a saved Spotify login it is not hidden,
+     so the Connect card is always there straight away. -->
+<style>.np-wait .wrap{ visibility:hidden; }</style>
 <script data-prism-theme>
 (function(){
   var q = new URLSearchParams(location.search).get('theme');
   var BASE = q || 'http://localhost:5000/overlays/active/nowplaying-theme.css';
-  var cur = document.getElementById('prism-theme');
-  function fresh(){ return BASE + (BASE.indexOf('?') < 0 ? '?' : '&') + 't=' + Date.now(); }
-  cur.href = fresh();   /* never trust a cached copy from before a set switch */
+  var root = document.documentElement;
+  var cur = null, pending = null, retry = 1000;
+  function drop(n){ if (n && n.parentNode) n.parentNode.removeChild(n); }
+  function show(){ root.classList.remove('np-wait'); }
   function swap(){
-    var n = document.createElement('link');
-    n.rel = 'stylesheet'; n.href = fresh();
-    n.onload = function(){ if (cur && cur.parentNode) cur.parentNode.removeChild(cur); cur = n; };
-    n.onerror = function(){ if (n.parentNode) n.parentNode.removeChild(n); };
+    drop(pending);   /* a request still hanging from last time */
+    var n = pending = document.createElement('link');
+    n.rel = 'stylesheet';
+    /* never trust a cached copy from before a set switch */
+    n.href = BASE + (BASE.indexOf('?') < 0 ? '?' : '&') + 't=' + Date.now();
+    var next = setTimeout(swap, cur ? 60000 : retry);
+    retry = Math.min(retry * 2, 8000);
+    n.onload = function(){
+      if (n !== pending) return;
+      pending = null; drop(cur); cur = n; show();
+      clearTimeout(next); setTimeout(swap, 60000);
+    };
+    n.onerror = function(){ if (n === pending) pending = null; drop(n); };
     document.head.appendChild(n);
   }
-  setInterval(swap, 60000);
+  try {
+    if (localStorage.getItem('prism_np')) { root.classList.add('np-wait'); setTimeout(show, 30000); }
+  } catch(e){}
+  swap();
 })();
 </script>
 </head>
