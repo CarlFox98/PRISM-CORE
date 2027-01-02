@@ -48,3 +48,17 @@ node_modules/
 # encoded stinger are what ship)
 blender/out/
 *.blend1
+
+# Branding: artists' original pictures (and the .blend files that pack them),
+# raw renders and local snapshots stay on the PC. See branding/README.md
+branding/**/source/avatar*.png
+branding/**/source/NeoHappy.png
+branding/**/source/NeoPaws.png
+branding/**/*.blend
+branding/**/renders/
+branding/**/_to_delete/
+branding/_live-snapshot-*/
+*.blend2
+
+# Old Twitch panel exports, removed from the repo in December 2026
+twitch-panels/

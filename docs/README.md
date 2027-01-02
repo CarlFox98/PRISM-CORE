@@ -33,7 +33,7 @@ scripts/        python/node tooling and tests
 tools/          .bat/.sh launchers
 blender/        Kindling's fox + stinger, built by script
 stingers/       OBS stinger transitions (video)
-branding/       banners
+branding/       channel banners, panel headers, reward icons (see branding/README.md)
 docs/           README, CHANGELOG (LICENSE is at the repo root)
 .githooks/      pre-commit secret scan (see Development)
 ```
@@ -251,7 +251,8 @@ Shared scene modules in `core/` (used by the 2.0 sets): `prism-countdown.js`,
 These long-form panels are not what is on the channel now. The live About
 panels are eight 320x100 header images (Socials, Discord, About Me, My
 Schedule, Rules, My Setup, Support Me, Special Thanks) with the text in
-each panel's description; they are managed on Twitch, not in this repo.
+each panel's description. The pictures are in `branding/2.2/panels/`; the
+text is managed on Twitch.
 The old PNG exports (`twitch-panels/`) were removed in a December 2026
 tidy-up; they are still in git history.
 
@@ -401,4 +402,6 @@ read-only apart from that housekeeping: it never pulls, pushes, or edits code.
 ## License
 
 Released under the [MIT License](../LICENSE) © 2026 NeoTheFox98 (CarlFox98). Fork
-it, swap your identity in `prism-config.js`, and make it yours.
+it, swap your identity in `prism-config.js`, and make it yours. The character art
+in `branding/` belongs to its artists and is not included; see
+[branding/README.md](../branding/README.md).
