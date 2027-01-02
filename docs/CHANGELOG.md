@@ -3,6 +3,11 @@
 All notable changes to PRISM. Loosely follows [Keep a Changelog](https://keepachangelog.com)
 and [Semantic Versioning](https://semver.org).
 
+## [2.13.2] - 2027-01-01
+
+### Fixed
+- **Now Playing opened in its old look.** OBS loads the widget before Stream Manager answers, and it waited a full minute before asking for the set's theme again. It now retries after 1, 2, 4, then every 8 seconds, and stays hidden for up to 30 seconds until the theme is there. If Stream Manager never answers, the built-in look appears after that. `scripts/test-nowplaying-theme.mjs` covers it, also in CI.
+
 ## [2.13.1] - 2027-01-01
 
 ### Fixed

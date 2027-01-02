@@ -65,6 +65,11 @@ jobs:
       - name: FoxOS scene test
         run: node scripts/test-foxos.mjs
 
+      # OBS opens the widget before Stream Manager answers; the theme has to
+      # arrive within seconds and the built-in look must not flash first.
+      - name: Now-playing theme loading test
+        run: node scripts/test-nowplaying-theme.mjs
+
       # The README and CHANGELOG have drifted behind VERSION before. The
       # maintenance service checks this weekly on the streaming PC; doing it
       # here catches it at the commit that caused it.
