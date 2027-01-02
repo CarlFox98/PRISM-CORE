@@ -11,6 +11,6 @@
     "test:linocut": "node scripts/test-linocut.mjs"
   },
   "devDependencies": {
-    "playwright": "^1.63.0"
+    "playwright": "^1.66.1"
   }
 }
