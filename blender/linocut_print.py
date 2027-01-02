@@ -1075,7 +1075,9 @@ def render_props(s, out_dir, samples):
     stars, a shooting star, the cabin's lit window and the present sleigh.
     `ink` prints; `paper` is bare sheet kept in the cut-out (light, snow, smoke)."""
     os.makedirs(out_dir, exist_ok=True)
+    only = [n for n in os.environ.get("LINOCUT_ONLY", "").split(",") if n]      # re-print just these
     def sheet(name, w, h, draw, seed):
+        if only and name not in only: return
         shape = (int(h * 2 * s), int(w * 2 * s)); k = 2 * s
         rng = np.random.default_rng(seed)
         blocks = {n: Block(shape, rng, s) for n in INKS}
@@ -1222,6 +1224,68 @@ def render_props(s, out_dir, samples):
                 a = np.linspace(0, 4.6, 18); red.cut(P(np.column_stack([x0 + (3 + 2.3 * a) * np.cos(a), 160 + (3 + 1.7 * a) * np.sin(a) - 2])), 2.4, 1.0, "U")
         return late
     sheet("sleigh", 420, 240, sleigh, 37)
+
+    # ---- New Year's Eve ----
+    # fireworks: 3 bursts cut out of the sky, 360 x 360 cells: a full
+    # chrysanthemum, a willow whose arms droop, a ring of stars
+    def burst(bl, rng, P, bare, gouge, paper):
+        g = np.random.default_rng(91)
+        def star(x, y, r):
+            for an in (0, 90, 180, 270): gouge([(x, y), (x + math.cos(math.radians(an)) * r, y + math.sin(math.radians(an)) * r)], r * 0.42, (0.0, 0.95))
+        for k in range(46):                                  # chrysanthemum: three rings of strokes
+            an = 2 * math.pi * k / 46 + g.uniform(-0.03, 0.03); ring = k % 3
+            r0, r1 = ((92, 166), (54, 128), (26, 84))[ring]; r1 += g.uniform(-8, 6)
+            c, sn = math.cos(an), math.sin(an)
+            gouge([(180 + c * r0, 180 + sn * r0), (180 + c * (r0 + r1) / 2, 180 + sn * (r0 + r1) / 2), (180 + c * r1, 180 + sn * r1 + 4)], (5.2, 4.4, 3.4)[ring], (0.85, 0.1))
+            if ring == 0: bare(disc(180 + c * (r1 + 7), 180 + sn * (r1 + 7) + 4, 3.6), 0.3, 8)
+        for k in range(26):                                  # willow
+            an = 2 * math.pi * k / 26 + g.uniform(-0.05, 0.05); c, sn = math.cos(an), math.sin(an); L_ = g.uniform(112, 146)
+            t = np.linspace(0.16, 1, 16); x = 540 + c * L_ * t; y = 160 + sn * L_ * t * 0.86 + 46 * t ** 2.6
+            gouge(np.column_stack([x, y]), 4.4, (0.5, 0.35))
+            for q in (0.72, 0.86, 0.99): bare(disc(540 + c * L_ * q + g.uniform(-4, 4), 160 + sn * L_ * q * 0.86 + 46 * q ** 2.6 + 9, 1.9), 0.3, 6)
+        for k in range(18):                                  # ring of stars round a small heart
+            an = 2 * math.pi * k / 18; c, sn = math.cos(an), math.sin(an); r = 142 if k % 2 else 118
+            star(900 + c * r, 180 + sn * r, 19 if k % 2 else 13)
+            gouge([(900 + c * 30, 180 + sn * 30), (900 + c * 84, 180 + sn * 84)], 3.8, (0.7, 0.15))
+    sheet("burst", 1080, 360, burst, 41)
+
+    # confetti: 12 scraps of cut paper, 64 x 64 cells: 4 bare, 4 red, 4 blue
+    def confetti(bl, rng, P, bare, gouge, paper):
+        g = np.random.default_rng(97)
+        for c in range(12):
+            x, y = 64 * c + 32, 32; a = g.uniform(0, 3); ca, sa = math.cos(a), math.sin(a)
+            R = lambda q: [(x + u * ca - v * sa, y + u * sa + v * ca) for u, v in q]
+            k = c % 4
+            if k == 0: sh = R([(-16, -7), (15, -8), (16, 7), (-15, 8)])
+            elif k == 1: sh = R([(0, -15), (13, 11), (-14, 9)])
+            elif k == 2:                                     # a streamer's curl
+                t = np.linspace(0, 1, 22); u = -24 + 48 * t; v = 8 * np.sin(t * 9)
+                sh = R(np.vstack([np.column_stack([u, v - 4]), np.column_stack([u, v + 4])[::-1]]))
+            else:                                            # a star
+                an = np.arange(10) * math.pi / 5; r = np.where(np.arange(10) % 2, 7, 17); sh = R(np.column_stack([r * np.sin(an), -r * np.cos(an)]))
+            ink = (None, "red", "blue")[c // 4]
+            if ink: bl[ink].add(P(sh), amp=0.5, wave=14)
+            else: bare(sh, 0.5, 14)
+    sheet("confetti", 768, 64, confetti, 42)
+
+    # two glasses clinking, 240 x 168, in place of the holly
+    def glasses(bl, rng, P, bare, gouge, paper):
+        cuts = []
+        for sg in (-1, 1):
+            cx, cy, a = 120 + sg * 43, 92, -sg * 0.30; ca, sa = math.cos(a), math.sin(a)
+            R = lambda q: [(cx + u * ca - v * sa, cy + u * sa + v * ca) for u, v in q]
+            bowl = [(-19, -62), (19, -62), (20, -30), (13, 0), (3, 12), (3, 52), (22, 60), (22, 66), (-22, 66), (-22, 60), (-3, 52), (-3, 12), (-13, 0), (-20, -30)]
+            bare(R([(u * 1.22 if abs(u) > 4 else u * 2.6, v * 1.05) for u, v in bowl]), 0.6, 30)
+            bl["black"].add(P(R(bowl)), amp=0.5, wave=30)
+            bl["black"].remove(P(R([(-14, -58), (14, -58), (15, -30), (9, -3), (0, 7), (-9, -3), (-15, -30)])), amp=0.4)
+            bl["red"].add(P(R([(-14.5, -38), (14.5, -42), (14, -28), (9, -4), (0, 5), (-9, -4), (-14, -28)])), amp=0.5, wave=20)
+            for u, v in ((-5, -30), (4, -22), (-2, -14), (6, -34)): cuts.append(R([(u, v), (u + 0.6, v - 4)]))
+        for an, r0, r1 in ((-90, 78, 62), (-62, 74, 60), (-118, 74, 60), (-38, 70, 58), (-142, 70, 58)):
+            c, sn = math.cos(math.radians(an)), math.sin(math.radians(an)); gouge([(120 + c * (r1 - 32), 46 + sn * (r1 - 32)), (120 + c * (r0 - 32), 46 + sn * (r0 - 32))], 4.0, (0.1, 0.6))
+        def late():
+            for q in cuts: bl["red"].cut(P(q), 3.2, 1.0, "U")
+        return late
+    sheet("glasses", 240, 168, glasses, 43)
 
 def load_png(path):
     img = bpy.data.images.load(path, check_existing=False)

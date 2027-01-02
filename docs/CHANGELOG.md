@@ -3,6 +3,24 @@
 All notable changes to PRISM. Loosely follows [Keep a Changelog](https://keepachangelog.com)
 and [Semantic Versioning](https://semver.org).
 
+## [2.12.0] - 2026-12-31
+
+New Year's Eve.
+
+### Added
+- **New Year's Eve set** (`prism-linocut-nye`), built on top of the night one: a violet sky, gold lettering and lights, fireworks that go off behind the trees, drifting confetti, and toasting glasses where the holly was. `build-obs-set.py` switches on the `/*@nye ... @nye*/` blocks and takes the pictures in `themes/linocut/nye/` over the night ones.
+- **A countdown to midnight Eastern Time** on every main scene. The last ten seconds are called out large; at midnight the year is stamped on the screen with a barrage of fireworks and a downpour of confetti, and the wording changes with it. It works whatever the PC's time zone is.
+- **`midnight.html`**: that countdown and finale alone, on a transparent page, for laying over a game or the desktop. It is empty in the other sets and clears itself at 12:30 AM.
+- **New Year's Eve stinger** (`stingers/linocut-nye.webm`): same timing and sound as the others.
+- **The fox sits up and watches the fireworks** on Stream Ending.
+- `?now=<ISO time>` previews a scene at any moment; `SET_DIR=` points `test-linocut.mjs` at a built set.
+
+### Changed
+- The sky-gazing fox is animated at 60 fps like the other poses.
+
+### Fixed
+- Wallpaper: a long quote ran behind the fox; the card now sits in front.
+
 ## [2.11.0] - 2026-12-22
 
 Linocut Winter comes alive, and gets a night version.
