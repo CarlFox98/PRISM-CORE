@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en" data-anchor="bottom" data-align="left">
+<head>
+<meta charset="UTF-8">
+<title>PRISM FoxOS: Chat Preview</title>
+<link rel="stylesheet" href="foxos.css">
+<!-- Previews the REAL chat overlay: prism-chat-base.css for structure plus
+     this set's chat-theme.css for the skin, drawn with the same .pc-* DOM
+     core/prism-chat.js builds. What this page shows is what ships. -->
+<link rel="stylesheet" href="../../core/prism-chat-base.css">
+<link rel="stylesheet" href="chat-theme.css">
+<style>
+/* The chat sits where OBS puts it on the standby scenes: inside the window. */
+.shell{ position:absolute; left:40px; top:240px; width:700px; height:800px; z-index:10; }
+.cap{ position:absolute; left:820px; top:180px; width:900px; border-radius:33px; padding:34px 40px; font-size:29px; line-height:1.45; }
+</style>
+</head>
+<body data-scene="chat" data-desk="wall menubar chat dock">
+<div class="cap glass">The live overlay is <b>chat/prism-chat.html</b>, deployed with <b>scripts/deploy-chat.py</b> and added to OBS as <b>http://localhost:5000/static/chat/chat.html</b>. It restyles itself from this set's <b>chat-theme.css</b> within 60s of a set switch.</div>
+<div class="shell"><div id="pc-feed" role="log" aria-label="Chat preview"></div></div>
+<script src="../../core/prism-config.js"></script>
+<script src="foxos.js"></script>
+<script src="../../core/prism-engine.js"></script>
+<script>window.PRISM_CHATDEMO = { colors:['#ff9f5a','#7fb4ff','#c69bff','#6fe0b0','#ff8fb0','#ffd56b'] };</script>
+<script src="../../core/prism-chat-demo.js"></script>
+</body>
+</html>

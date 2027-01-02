@@ -1,0 +1,125 @@
+/* ============================================================
+   PRISM 2.13 FOXOS (January)
+   A dark desktop in the spirit of this winter's macOS: glass that takes its
+   colour from the wallpaper, a Dock that swells, windows that spring open.
+   The icons, the wallpaper (scripts/foxos-wallpaper.py) and the sounds
+   (scripts/foxos-sounds.py) are PRISM's own.
+
+   Rules that keep it at 60 fps in OBS:
+     - only transform and opacity move
+     - no filter and no backdrop-filter. Glass is glass.webp, the wallpaper
+       already blurred, lined up behind each pane by foxos.js
+     - a text shadow never sits on something that repaints
+
+   Entrances: .in elements wait until foxos.js puts .on on <html> (after the
+   start-up screen, where there is one). --d delays one, --from sets the way
+   it comes in. ?still freezes everything in its finished state.
+   ============================================================ */
+@import url('../../fonts/prism-fonts.css');
+:root{
+  --ink:#fff; --ink2:rgba(255,255,255,.84); --ink3:rgba(255,255,255,.7);
+  --orange:#f28a35; --orange2:#d9611b; --amber:#ffb066;
+  --win:#1e1e1e; --bar:#2f2e2d; --card:#313030;
+  --red:#ff5f57; --yellow:#febc2e; --green:#28c840;
+  --spring:cubic-bezier(.2,1.35,.35,1); --snap:cubic-bezier(.2,1.5,.4,1); --out:cubic-bezier(.16,1,.3,1);
+}
+@supports (animation-timing-function:linear(0,1)){ :root{ --spring:linear(0,0.0413,0.1426,0.2753,0.4185,0.5576,0.6831,0.7901,0.8766,0.9429,0.9909,1.0232,1.0426,1.052,1.0542,1.0515,1.0457,1.0384,1.0306,1.0231,1.0164,1.0107,1.0062,1.0027,1.0002,0.9986,0.9976,0.9971,0.9971,0.9972,0.9976,0.998,0.9984,0.9988,1); --snap:linear(0,0.0638,0.2198,0.4198,0.6259,0.8114,0.9606,1.0671,1.1318,1.16,1.1601,1.1409,1.111,1.0772,1.0449,1.0174,0.9966,0.9828,0.9755,0.9734,0.9752,0.9794,0.9847,0.9902,0.9951,0.999,1.0018,1.0035,1.0043,1.0042,1.0037,1.0029,1.002,1.0012,1); } }
+*{ box-sizing:border-box; margin:0; padding:0; }
+[hidden]{ display:none !important; }
+html,body{ width:1920px; height:1080px; overflow:hidden; background:transparent; }
+body{ position:relative; font-family:'Inter','Segoe UI',sans-serif; font-size:24px; line-height:1.25; letter-spacing:-.01em; color:var(--ink); -webkit-font-smoothing:antialiased; }
+svg{ display:block; }
+
+/* ---------- wallpaper: five sheets, each on its own slow drift ---------- */
+.wall{ position:absolute; inset:0; overflow:hidden; background:#05060c; }
+.wall i{ position:absolute; left:-64px; top:-64px; width:2048px; height:1208px; background-size:100% 100%; will-change:transform; }
+.wall i:nth-child(1){ background-image:url(wall-0.webp); }
+.wall i:nth-child(2){ background-image:url(wall-1.webp); animation:drift-a 19s ease-in-out infinite alternate; }
+.wall i:nth-child(3){ background-image:url(wall-2.webp); animation:drift-b 23s ease-in-out infinite alternate; }
+.wall i:nth-child(4){ background-image:url(wall-3.webp); transform-origin:42% 102%; animation:wag 11s cubic-bezier(.45,0,.55,1) infinite alternate; }
+.wall i:nth-child(5){ background-image:url(wall-4.webp); animation:drift-c 17s ease-in-out infinite alternate; }
+@keyframes drift-a{ from{ transform:translate3d(-26px,-18px,0); } to{ transform:translate3d(22px,20px,0); } }
+@keyframes drift-b{ from{ transform:translate3d(20px,16px,0); } to{ transform:translate3d(-24px,-16px,0); } }
+@keyframes drift-c{ from{ transform:translate3d(18px,-8px,0); } to{ transform:translate3d(-10px,26px,0); } }
+@keyframes wag{ from{ transform:rotate(-1.5deg); } to{ transform:rotate(1.7deg); } }
+.dim{ position:absolute; inset:0; background:rgba(5,5,10,.5); }
+
+/* ---------- glass and windows ---------- */
+.glass{ position:relative; isolation:isolate; background-color:#1a1b26;
+  background-image:linear-gradient(180deg,rgba(58,58,72,.34),rgba(16,16,24,.42)),url(glass.webp); background-size:100% 100%,1920px 1080px; background-position:0 0,var(--gx,0) var(--gy,0); background-repeat:no-repeat;
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.46),inset 0 -1.5px 0 rgba(255,255,255,.2),inset 1px 0 0 rgba(255,255,255,.13),inset -1px 0 0 rgba(255,255,255,.13),0 0 0 1px rgba(0,0,0,.5),0 14px 36px rgba(0,0,0,.4); }
+/* over a game there is nothing to blur, so the pane is near solid */
+.solid{ background:rgba(34,34,39,.94); }
+.win{ position:absolute; background:var(--win); border-radius:25px; overflow:hidden; box-shadow:0 0 0 1px #000,0 30px 80px rgba(0,0,0,.62); }
+.win::after{ content:""; position:absolute; inset:0; border-radius:25px; pointer-events:none; z-index:9; box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.15),inset 0 1.5px 0 rgba(255,255,255,.2); }
+.bar{ position:relative; z-index:2; height:64px; background:var(--bar); display:flex; align-items:center; padding:0 24px; box-shadow:inset 0 -1px 0 rgba(0,0,0,.5); }
+.bar b{ position:absolute; left:120px; right:120px; text-align:center; font-weight:650; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.bar.clear{ background:none; box-shadow:none; }
+.tl{ display:flex; gap:12px; }
+.tl i{ width:20px; height:20px; border-radius:50%; box-shadow:inset 0 2px 3px rgba(255,255,255,.5),inset 0 -2px 3px rgba(0,0,0,.22),0 0 0 .5px rgba(0,0,0,.4); }
+.tl i:nth-child(1){ background:var(--red); } .tl i:nth-child(2){ background:var(--yellow); } .tl i:nth-child(3){ background:var(--green); }
+
+/* ---------- app icons ---------- */
+.app{ width:72px; height:72px; border-radius:17.5px; flex:none; display:grid; place-items:center; background:linear-gradient(#36363c,#161618);
+  box-shadow:inset 0 1.5px 1px rgba(255,255,255,.4),inset 0 -1px 1px rgba(255,255,255,.15),0 0 0 .5px rgba(0,0,0,.6),0 5px 12px rgba(0,0,0,.4); }
+.app svg{ width:58%; height:58%; }
+.app.fox{ background:linear-gradient(#2f6f86,#12283f); } .app.fox svg{ width:80%; height:80%; }
+.app.paw{ background:linear-gradient(#4fe06a,#12a83a); }
+.app.hot{ background:linear-gradient(#ffb25e,#ea6a1e); }
+
+/* ---------- menu bar ---------- */
+.menubar{ position:absolute; left:0; top:0; width:100%; height:42px; padding:0 24px; display:flex; align-items:center; gap:28px; font-size:21px; font-weight:550; text-shadow:0 1px 4px rgba(0,0,0,.55); z-index:30; }
+.menubar .logo{ width:30px; } .menubar b{ font-weight:750; } .menubar .sp{ flex:1; }
+.menubar .live{ display:flex; align-items:center; gap:9px; font-weight:700; }
+.menubar .live i{ width:12px; height:12px; border-radius:50%; background:#ff453a; animation:pulse 2s ease-in-out infinite; }
+.menubar .time{ font-variant-numeric:tabular-nums; }
+@keyframes pulse{ 50%{ opacity:.35; } }
+
+/* ---------- the Dock ---------- */
+.dock{ position:absolute; right:24px; bottom:24px; height:112px; border-radius:33px; padding:0 30px; display:flex; align-items:center; gap:13px; z-index:20; }
+.dock .socials{ display:flex; gap:13px; }
+.dock .sep{ width:1.5px; height:70px; background:rgba(255,255,255,.3); }
+.slot,.social-item{ position:relative; width:72px; height:72px; }
+.slot .app,.social-item .app{ transform-origin:50% 100%; transition:transform .55s var(--spring); will-change:transform; }
+.slot em{ position:absolute; left:50%; bottom:-12px; width:6px; height:6px; margin-left:-3px; border-radius:50%; background:#fff; transition:transform .55s var(--spring); }
+.social-item .ico{ color:#fff; }
+.social-item[data-url*="youtube"] .ico{ color:#ff4038; } .social-item[data-url*="t.me"] .ico{ color:#37aee2; }
+.social-item[data-url*="steam"] .ico{ color:#cfe3f5; } .social-item[data-url*="discord"] .ico{ color:#8b95ff; }
+.social-item .label{ position:absolute; left:50%; bottom:128px; padding:8px 20px 9px; border-radius:15px; font-size:24px; font-weight:650; white-space:nowrap; z-index:5;
+  background:rgba(30,31,42,.96); box-shadow:inset 0 1.5px 0 rgba(255,255,255,.36),inset 0 0 0 1px rgba(255,255,255,.14),0 0 0 1px rgba(0,0,0,.5),0 10px 26px rgba(0,0,0,.42);
+  opacity:0; transform:translate(-50%,16px) scale(.86); transform-origin:50% 130%; transition:opacity .2s,transform .5s var(--spring); }
+.social-item:last-child .label{ left:auto; right:-22px; transform:translate(0,16px) scale(.86); transform-origin:82% 130%; }
+.social-item.up .label{ opacity:1; transform:translate(-50%,0); } .social-item:last-child.up .label{ transform:none; }
+.hop{ animation:hop 1.3s linear 1; }
+@keyframes hop{ 0%,45%,80%,100%{ transform:none; animation-timing-function:cubic-bezier(.2,.7,.4,1); } 22%{ transform:translateY(-44px); animation-timing-function:cubic-bezier(.6,0,.8,.3); } 62%{ transform:translateY(-20px); animation-timing-function:cubic-bezier(.6,0,.8,.3); } 90%{ transform:translateY(-6px); } }
+
+/* ---------- chat window (the chat source sits inside it) ---------- */
+.chat{ left:24px; top:172px; width:732px; height:884px; }
+
+/* ---------- notifications ---------- */
+.notes{ position:absolute; right:24px; top:58px; width:600px; z-index:60; }
+.note{ position:absolute; right:0; top:0; width:100%; border-radius:30px; padding:20px 26px 20px 20px; display:flex; align-items:center; gap:20px; transform:translateX(660px); opacity:0; transition:transform .75s var(--spring),opacity .25s; }
+.note.show{ transform:none; opacity:1; }
+.note.bye{ transform:translateX(660px); transition:transform .45s cubic-bezier(.5,0,.8,.4),opacity .2s .3s; opacity:0; }
+.note div:last-child{ min-width:0; flex:1; } .note b{ display:block; font-size:27px; font-weight:650; } .note span{ display:block; font-size:24px; color:var(--ink2); overflow-wrap:anywhere; }
+.note .app{ font-size:38px; }
+
+/* ---------- entrances ---------- */
+.in{ opacity:0; }
+.on .in{ opacity:1; animation:in .95s var(--spring) var(--d,0s) backwards; }
+@keyframes in{ from{ opacity:0; transform:var(--from,translateY(46px) scale(.9)); } 35%{ opacity:1; } to{ opacity:1; transform:none; } }
+.on .in.soft{ animation:soft .9s var(--out) var(--d,0s) backwards; }
+@keyframes soft{ from{ opacity:0; transform:var(--from,translateY(20px)); } to{ opacity:1; transform:none; } }
+
+/* ---------- start-up screen ---------- */
+.boot{ position:absolute; inset:0; background:#000; z-index:100; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:74px; transition:opacity .55s ease; }
+.boot svg{ width:230px; animation:bootlogo .9s var(--out) .15s backwards; }
+.boot .track{ width:380px; height:9px; border-radius:5px; background:rgba(255,255,255,.2); overflow:hidden; animation:soft .5s ease .55s backwards; }
+.boot .track i{ display:block; height:100%; border-radius:5px; background:#fff; transform-origin:0 50%; animation:load 1.75s cubic-bezier(.5,.05,.3,1) .7s backwards; }
+@keyframes bootlogo{ from{ opacity:0; transform:scale(.92); } }
+@keyframes load{ 0%{ transform:scaleX(0); } 38%{ transform:scaleX(.42); } 55%{ transform:scaleX(.5); } 100%{ transform:none; } }
+.on .boot{ opacity:0; pointer-events:none; }
+
+/* ---------- freeze ---------- */
+.still *,.still *::before,.still *::after{ animation:none !important; transition:none !important; }
+@media (prefers-reduced-motion: reduce){ *,*::before,*::after{ animation:none !important; transition:none !important; } }

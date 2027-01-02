@@ -1,0 +1,25 @@
+/* ============================================================
+   PRISM 2.13 FOXOS · shoutout card theme
+   Loaded by the shoutout card from /overlays/active/. Only restyles; the
+   show/hide transitions stay the card's. Never @import here.
+   A player window: who it is in the sidebar, their clip beside it.
+   ============================================================ */
+:root{ --ink:#fff; --ink-soft:rgba(255,255,255,.8); --c1:#ffb066; --c2:#f28a35; --c3:#ffb066; --c4:#ff6a5f; --c5:#ffd56b; --fx-pop:cubic-bezier(.2,1.25,.35,1); }
+@supports (animation-timing-function:linear(0,1)){ :root{ --fx-pop:linear(0,0.0413,0.1426,0.2753,0.4185,0.5576,0.6831,0.7901,0.8766,0.9429,0.9909,1.0232,1.0426,1.052,1.0542,1.0515,1.0457,1.0384,1.0306,1.0231,1.0164,1.0107,1.0062,1.0027,1.0002,0.9986,0.9976,0.9971,0.9971,0.9972,0.9976,0.998,0.9984,0.9988,1); } }
+html,body{ font-family:'Inter','Segoe UI',sans-serif; letter-spacing:-.01em; }
+.so{ --hex:circle(50% at 50% 50%); width:1120px; padding:0; border:0; border-radius:28px; overflow:hidden; animation:none; -webkit-backdrop-filter:none; backdrop-filter:none;
+  background:linear-gradient(90deg,#2b2928 0 426px,#000 426px 427px,#1e1e1e 427px); box-shadow:0 0 0 1px #000,0 30px 70px rgba(0,0,0,.6);
+  transform:translateY(160px) scale(.7); transition:opacity .25s ease, transform .9s var(--fx-pop); }
+.so::after{ content:""; position:absolute; inset:0; border-radius:28px; pointer-events:none; box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.17),inset 0 1.5px 0 rgba(255,255,255,.2); }
+.so::before{ content:""; position:absolute; left:24px; top:24px; width:20px; height:20px; border-radius:50%; z-index:3; background:#ff5f57; box-shadow:32px 0 0 #febc2e,64px 0 0 #28c840; }
+.so-inner{ background:none; border-radius:28px; padding:60px 34px 42px; gap:81px; }
+.so-id{ width:358px; gap:7px; }
+.so-ava{ width:150px; height:150px; filter:none !important; } .so-ava::before{ background:rgba(255,255,255,.32); animation:none; }
+.so-ava-letter{ background:#4a4a50; color:#fff; }
+.so-eyebrow{ font-size:22px; font-weight:650; letter-spacing:0; text-transform:none; color:var(--c1) !important; text-shadow:none !important; }
+.so-eyebrow .dot{ width:12px; height:12px; box-shadow:none !important; }
+.so-name{ font-size:44px; font-weight:740; letter-spacing:-.03em; background:none; -webkit-text-fill-color:#fff; color:#fff; filter:none; animation:none; }
+.so-handle{ font-family:inherit; font-size:23px; letter-spacing:0; color:var(--c1); } .so-cat{ font-size:23px; letter-spacing:0; }
+.so-clip{ border-radius:16px; box-shadow:0 0 0 1px #000,0 0 0 2.5px rgba(255,255,255,.14); }
+.so-clip .noclip{ font-size:24px; letter-spacing:0; text-transform:none; background:#2a2a2c; } .so-clip.has-offline .noclip{ background:linear-gradient(rgba(0,0,0,0) 40%,rgba(0,0,0,.8)); }
+.so-rail{ left:473px; right:47px; bottom:16px; height:6px; border-radius:3px; background:rgba(255,255,255,.2); } .so-rail i{ border-radius:3px; background:#fff; }

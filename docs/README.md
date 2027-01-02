@@ -16,6 +16,7 @@ Manager dashboard (Overview → Overlay Scene Set):
 | **PRISM Soft Holo** (`prism-soft`) | Pastel iridescence, sticker cards, paw marks. Sora + Nunito. | `themes/soft/` |
 | **PRISM Haunt** (`prism-haunt`) | Halloween: a moonlit wood, a fox howling at the moon, foxfire, headstones, creepy redeem sounds. Cinzel + Nunito. Seasonal, so switch to it by hand. Add `?calm` to a scene URL to drop the jump-scare bits (eyes, bats, lightning), or `?still` to freeze it. | `themes/haunt/` |
 | **PRISM Kindling** (`prism-kindling`) | November: a cut-paper diorama of an autumn hillside, from golden hour (Starting Soon) to embers (Stream Ending). Birches, a low paper sun, geese, a campfire, the fox on the ridge. Luggage-tag countdown, cozy redeem sounds (wood, kalimba, a crackling fire). Fraunces + Nunito. Seasonal, so switch to it by hand. Keeps OBS's chat column (x 40-740, y 240+) and the Spotify slot clear; `?slots` outlines both, `?calm` drops the geese and sparks, `?still` freezes it. | `themes/kindling/` |
+| **PRISM FoxOS** (`prism-foxos`) | January: a dark desktop in the spirit of this winter's macOS. Glass, a Dock that swells, windows that spring open, a fox-tail wallpaper in drifting sheets, and its own sounds. Inter. Seasonal, so switch to it by hand. See [FoxOS sounds and options](#foxos-sounds-and-options). | `themes/foxos/` |
 | **PRISM Holo** (`prism-holo`) | The 1.x holo-glass look, unchanged. | `scenes/` |
 
 ## Repository layout
@@ -23,7 +24,7 @@ Manager dashboard (Overview → Overlay Scene Set):
 ```
 core/           prism-config.js, prism-engine.js, shared scene modules, holo css
 chat/           the chat overlay page (renderer + base css live in core/)
-themes/         2.0 sets: signal/, soft/, haunt/, kindling/, linocut/ (scenes + theme css + chat skin)
+themes/         2.0 sets: signal/, soft/, haunt/, kindling/, linocut/, foxos/ (scenes + theme css + chat skin)
 scenes/         the 1.x holo scenes
 panels/         standalone Twitch info panels
 widgets/        now-playing + shoutout overlays
@@ -67,7 +68,7 @@ For the dashboard to offer a set, its name must be in stream-manager's
 `config.json` → `"scene_sets"` (restart Stream Manager after editing it):
 
 ```json
-"scene_sets": ["prism-holo", "prism-signal", "prism-soft", "prism-haunt", "prism-kindling"]
+"scene_sets": ["prism-holo", "prism-signal", "prism-soft", "prism-haunt", "prism-kindling", "prism-foxos"]
 ```
 
 All three PRISM sets provide the same eight scene names: `starting-soon`,
@@ -154,6 +155,27 @@ File `stingers\kindling.webm`, Transition Point Type **Time**, Transition Point
 **600 ms**, and Audio Monitoring as you like (the sound is quiet paper, about
 -20 LUFS). It is a transition, not a scene set: it does not change with the
 dashboard's set switch, so pick it (or another) in OBS's transition list.
+
+### FoxOS sounds and options
+
+Scene sounds play from the scene itself. To put them on stream, tick **Control
+audio via OBS** in the properties of the Starting Soon, Be Right Back, Stream
+Ending and Technical Difficulties sources (and the chat source, for its
+message pop). Each then has its own fader in the mixer. To hear them yourself,
+set them to **Monitor and Output** in Advanced Audio Properties.
+
+| On a scene's URL | Does |
+| --- | --- |
+| `?mute`, `?vol=0..100` | silence, or loudness (otherwise `sfxVolume` in `prism-config.js`) |
+| `?noboot` | skips Starting Soon's start-up screen |
+| `?wait=ms` | how long the entrance is held back, 1500 by default. OBS loads the next scene as the stinger starts, so without it the windows would open behind the stinger. Use `?wait=0` with a cut or a fade |
+| `?still` | everything in its finished state, no motion, no sound |
+
+The chat source takes `?mute` and `?vol=` too. The stinger is
+`stingers/foxos.webm`, transition point **1420 ms**.
+
+Everything in the set is made by a script: `foxos-wallpaper.py` (wallpaper),
+`foxos-sounds.py` (sounds) and `foxos-stinger.mjs` (stinger), all in `scripts/`.
 
 ## Chat
 

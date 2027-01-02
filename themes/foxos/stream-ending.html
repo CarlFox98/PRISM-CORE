@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>PRISM FoxOS: Stream Ending</title>
+<link rel="stylesheet" href="foxos.css">
+<style>
+/* Shut down the den? The pointer cannot quite bring itself to press it. */
+.alert{ position:absolute; left:958px; top:86px; width:760px; border-radius:46px; padding:44px 48px 42px; display:flex; flex-direction:column; align-items:center; text-align:center; }
+.alert .app{ width:150px; height:150px; border-radius:36px; }
+.alert h1{ font-size:64px; font-weight:740; line-height:1.06; letter-spacing:-.035em; margin:28px 0 18px; }
+.alert p{ font-size:29px; line-height:1.4; color:var(--ink2); max-width:600px; }
+.chk{ display:flex; gap:14px; align-items:center; font-size:26px; margin:26px 0 30px; }
+.chk i{ position:relative; width:34px; height:34px; border-radius:10px; background:rgba(255,255,255,.2); box-shadow:inset 0 1.5px 0 rgba(255,255,255,.3); }
+.chk i::before{ content:""; position:absolute; inset:0; border-radius:10px; background:linear-gradient(var(--orange),var(--orange2)); transform:scale(0); transition:transform .45s var(--snap); }
+.chk svg{ position:absolute; inset:4px; stroke-dasharray:24; stroke-dashoffset:24; transition:stroke-dashoffset .3s .1s; } .chk.yes i::before{ transform:none; } .chk.yes svg{ stroke-dashoffset:0; }
+.btns{ display:flex; gap:18px; width:100%; }
+.btns div{ position:relative; flex:1; height:78px; border-radius:39px; display:grid; place-items:center; font-size:29px; font-weight:650; background:rgba(255,255,255,.17); box-shadow:inset 0 1.5px 0 rgba(255,255,255,.3); transition:transform .5s var(--spring); }
+.btns div::after{ content:""; position:absolute; inset:0; border-radius:39px; background:#fff; opacity:0; transition:opacity .25s; }
+.btns .pri{ background:linear-gradient(var(--orange),var(--orange2)); text-shadow:0 1px 2px rgba(0,0,0,.3); }
+.btns .hov{ transform:scale(1.035); } .btns .hov::after{ opacity:.14; }
+.ptr{ position:absolute; left:0; top:0; width:44px; height:56px; z-index:40; transform:translate(1800px,980px); transition:transform 1.5s cubic-bezier(.5,0,.15,1); }
+.credit{ position:absolute; left:958px; width:760px; top:838px; text-align:center; font-size:26px; text-shadow:0 1px 8px rgba(0,0,0,.7); }
+</style>
+</head>
+<body data-scene="ending" data-desk="wall menubar chat dock notes" data-dim data-sfx="ask switch notify">
+<div class="alert glass in" style="--d:.2s;--from:scale(.72)">
+  <div class="app fox" data-art="fox"></div>
+  <h1>Shut down the den<br>for the night?</h1>
+  <p>Thanks for hanging out, pack. Drink some water and sleep well.</p>
+  <div class="chk" id="chk"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.500L19 7.500"/></svg></i>Reopen the den next stream</div>
+  <div class="btns"><div id="no">Cancel</div><div id="yes" class="pri">Shut Down</div></div>
+</div>
+<div class="ptr in soft" id="ptr" style="--d:1s;--from:translate(1800px,1100px)"><svg viewBox="0 0 22 28"><path d="M2 1.5v20.300l4.900-4.600 3.200 7.700 4-1.700-3.200-7.500h6.900z" fill="#000" stroke="#fff" stroke-width="1.700" stroke-linejoin="round"/></svg></div>
+<script src="../../core/prism-config.js"></script>
+<script src="foxos.js"></script>
+<script src="../../core/prism-engine.js"></script>
+<script>
+(function(){
+  var F = FOXOS, chk = document.getElementById('chk'), no = document.getElementById('no'), yes = document.getElementById('yes'), ptr = document.getElementById('ptr');
+  function mid(el, dx, dy){ var x = 0, y = 0; for(var p = el; p; p = p.offsetParent){ x += p.offsetLeft; y += p.offsetTop; } return [x + el.offsetWidth * dx, y + el.offsetHeight * dy]; }
+  function go(el, dx, dy, ms){ var m = mid(el, dx, dy); ptr.style.transitionDuration = (ms || 1500) + 'ms'; ptr.style.transform = 'translate(' + m[0].toFixed(0) + 'px,' + m[1].toFixed(0) + 'px)'; }
+  function hov(el){ no.classList.toggle('hov', el === no); yes.classList.toggle('hov', el === yes); }
+  if(F.still){ chk.classList.add('yes'); go(yes, .8, .5); hov(yes); return; }
+  /* tick the box once, then dither between the buttons for as long as it takes */
+  var LOOP = [
+    [0,    function(){ go(yes, .72, .5, 1500); }], [1150, function(){ hov(yes); }],
+    [3600, function(){ go(yes, .46, .62, 900); }],
+    [5400, function(){ go(no, .6, .5, 1100); }],   [5950, function(){ hov(no); }],
+    [8300, function(){ go(no, .34, .4, 1000); }],
+    [10300, function(){ go(no, .5, 2.1, 1200); }], [10600, function(){ hov(null); }]
+  ];
+  function loop(){ LOOP.forEach(function(s){ F.later(s[1], s[0]); }); F.later(loop, 13500); }
+  F.ready(function(){
+    F.later(function(){ F.play('ask'); }, 200);
+    F.later(function(){ go(chk, .04, .6, 1300); }, 1900);
+    F.later(function(){ chk.classList.add('yes'); F.play('switch'); }, 3350);
+    F.later(loop, 4400);
+  });
+})();
+</script>
+</body>
+</html>

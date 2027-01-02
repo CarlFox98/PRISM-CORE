@@ -201,12 +201,36 @@
     while (kids.length > CFG.max) drop(kids.shift());
   }
 
+  // ---------------------------------------------------------- sound ----
+  // A set may give chat a voice: --pc-sfx-msg and --pc-sfx-event in its
+  // chat-theme.css name files that sit beside that sheet. No such property,
+  // no sound. Backfilled history is silent, and so is a busy chat: messages
+  // make at most one sound every SFX_GAP ms. ?mute or ?vol=0..100 on the URL.
+  var SFX_GAP = 1500, sfxAt = 0, quiet = true;
+  var VOL = Q.has("mute") ? 0 : Math.min(100, int(Q.get("vol"), 50)) / 100;
+  function sound(m) {
+    if (quiet || !VOL) return;
+    var isEvent = m.kind === "event";
+    if (!isEvent && Date.now() - sfxAt < SFX_GAP) return;
+    var file = getComputedStyle(root).getPropertyValue(isEvent ? "--pc-sfx-event" : "--pc-sfx-msg")
+      .trim().replace(/^["']|["']$/g, "");
+    if (!/^[\w-]+\.(?:ogg|mp3|wav)$/.test(file)) return;       // a bare name beside the theme, nothing else
+    sfxAt = Date.now();
+    try {
+      var a = new Audio(new URL(file, new URL(CFG.theme, location.href)).href);
+      a.volume = VOL;
+      var p = a.play();
+      if (p && p.catch) p.catch(function () {});              // a browser that wants a click first
+    } catch (e) { /* sound is a nicety; chat must carry on */ }
+  }
+
   function add(m) {
     // Dedupe the backfill/poll overlap, but only on a real id. An empty id
     // would match every id-less message and silently swallow the lot.
     if (m.id && feed.querySelector('[data-id="' + cssEscape(m.id) + '"]:not(.pc-leaving)')) return;
     var node = build(m);
     feed.appendChild(node);
+    sound(m);
     if (CFG.ageOut > 0) setTimeout(function () { drop(node); }, CFG.ageOut * 1000);
     trim();
     restyle();
@@ -296,7 +320,9 @@
       // handle(), not add(): a CLEARMSG still in the ring buffer must delete
       // its target again after an OBS source refresh, or a deleted message
       // comes straight back onto the screen.
+      quiet = true;
       (d.messages || []).forEach(handle);         // already oldest-first
+      quiet = false;
       lastId = d.last_id || 0;
     });
   }
@@ -324,6 +350,7 @@
         return backfill().catch(function () { lastId = 0; });
       }
       var evs = d.events || [];
+      quiet = false;                              // even if the backfill never answered
       if (evs.length) {
         evs.forEach(function (e) { if (e && e.data) handle(e.data); });
       }

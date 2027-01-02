@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>PRISM FoxOS: Thank You</title>
+<link rel="stylesheet" href="foxos.css">
+<style>
+/* A new face in the pack: a contact card pops up, top centre. */
+.ty{ position:absolute; left:50%; top:70px; width:860px; margin-left:-430px; border-radius:46px; padding:44px 56px 46px; text-align:center; opacity:0; transform:translateY(-420px) scale(.8); transition:transform .5s cubic-bezier(.5,0,.8,.4),opacity .3s .15s; }
+.ty.show{ opacity:1; transform:none; transition:transform .95s var(--spring),opacity .2s; }
+.ty .app{ width:128px; height:128px; border-radius:31px; margin:0 auto 24px; } .ty.show .app{ animation:hop 1.3s linear .5s 1; }
+.ty .k{ font-size:28px; color:var(--ink2); } .ty .name{ font-weight:760; line-height:1.14; letter-spacing:-.035em; white-space:nowrap; overflow:hidden; height:112px; display:flex; align-items:center; justify-content:center; }
+.ty .msg{ font-size:30px; line-height:1.35; color:var(--ink2); }
+#bar{ position:fixed; left:50%; bottom:40px; transform:translateX(-50%); display:flex; align-items:center; gap:16px; padding:10px 20px 10px 10px; border-radius:40px; background:rgba(34,34,39,.94); font-size:20px; }
+#bar button{ cursor:pointer; padding:12px 24px; border-radius:30px; border:0; background:var(--orange2); color:#fff; font:650 20px 'Inter',sans-serif; }
+#note{ position:fixed; left:50%; top:20px; transform:translateX(-50%); padding:8px 18px; border-radius:20px; background:rgba(34,34,39,.94); font-size:20px; }
+.hidden{ display:none !important; }
+</style>
+</head>
+<body data-scene="thanks" data-sfx="notify">
+<div class="ty glass solid" id="card" role="status"><div class="app hot" data-art="paw"></div><div class="k">New in the pack</div><div class="name" id="name" data-fit="92">Follower</div><div class="msg" id="msg"></div></div>
+<div id="note" class="hidden"></div>
+<div id="bar" class="hidden"><button id="pick">Thank a follower</button><span>or Space. ?hidebar hides this, ?auto picks on load</span></div>
+<script src="../../core/prism-config.js"></script>
+<script src="foxos.js"></script>
+<script src="../../core/prism-engine.js"></script>
+<script>window.PRISM_THANKYOU = { messages:[
+  "Welcome to the pack. Snacks are in the Dock.",
+  "Thank you for following! The den just got warmer.",
+  "Your fox has been installed successfully.",
+  "One more in the pack. Glad you're here!",
+  "Thanks for the follow. Make yourself at home."
+]};</script>
+<script src="../../core/prism-thankyou.js"></script>
+<script>
+(function(){
+  var c = document.getElementById('card'), was = false;
+  new MutationObserver(function(){ var s = c.classList.contains('show'); if(s && !was) FOXOS.play('notify'); was = s; }).observe(c, { attributes:true, attributeFilter:['class'] });
+})();
+</script>
+</body>
+</html>

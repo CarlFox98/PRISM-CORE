@@ -3,6 +3,24 @@
 All notable changes to PRISM. Loosely follows [Keep a Changelog](https://keepachangelog.com)
 and [Semantic Versioning](https://semver.org).
 
+## [2.13.0] - 2027-01-01
+
+FoxOS: January's set, a dark desktop that moves and makes sounds.
+
+### Added
+- **FoxOS set** (`prism-foxos`): a dark desktop in the spirit of this winter's macOS, with PRISM's own icons, wallpaper and sounds.
+  - **Starting Soon** starts up (fox, progress bar, chime) into a lock screen whose clock is the countdown: digits roll, the last ten seconds tick, and it ends on "Here we go!".
+  - **Be Right Back** is a call on hold: the window springs open, the mic and camera switch off, and a timer counts how long he has been away.
+  - **Stream Ending** asks whether to shut the den down, and the pointer cannot make up its mind.
+  - **Technical Difficulties** lists live checks of OBS, the overlays and Twitch in plain words.
+  - The wallpaper is a fox's tail in five sheets that drift on their own, the Dock swells along the socials, and follows, subs, bits and raids arrive as notifications.
+  - Chat is a Messages window, and the now-playing, shoutout, redeem and hype overlays match.
+- **Sounds**: 12, synthesized by `scripts/foxos-sounds.py`. Loudness is `sfxVolume` in `prism-config.js`, or `?vol=0..100` and `?mute` on a scene's URL. OBS only sends them to the stream if **Control audio via OBS** is ticked on the source.
+- **Chat can have a voice**: a skin that sets `--pc-sfx-msg` / `--pc-sfx-event` gives messages and events a sound. History is silent and a busy chat makes at most one sound every 1.5 s. Sets without those properties stay silent.
+- **Stinger** (`stingers/foxos.webm`, 3.0 s; transition point 1420 ms).
+- **Inter** (variable, OFL) in the vendored fonts.
+- `scripts/test-foxos.mjs`, also in CI.
+
 ## [2.12.1] - 2027-01-01
 
 ### Added

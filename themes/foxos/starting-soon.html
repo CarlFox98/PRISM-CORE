@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>PRISM FoxOS: Starting Soon</title>
+<link rel="stylesheet" href="foxos.css">
+<style>
+/* A lock screen: start-up chime, then the countdown as the clock. */
+.head{ position:absolute; left:780px; top:82px; width:1116px; text-align:center; font-size:58px; font-weight:650; text-shadow:0 2px 20px rgba(0,0,0,.55); }
+.head span{ display:inline-block; }
+.clk{ position:absolute; left:780px; top:150px; width:1116px; height:330px; display:flex; justify-content:center; font-size:296px; font-weight:720; line-height:330px; letter-spacing:-.03em; font-variant-numeric:tabular-nums; transition:opacity .5s,transform .8s var(--out); }
+.clk.long{ font-size:240px; }
+.dg{ position:relative; width:.655em; height:330px; } .dg.colon{ width:.31em; top:-.055em; }
+.dg span{ position:absolute; inset:0; text-align:center; }
+.dg u{ position:absolute; inset:0; text-decoration:none; }
+.dg .sh{ color:transparent; text-shadow:0 3px 6px rgba(0,0,0,.4),0 18px 38px rgba(0,0,0,.6); }
+.dg .fg{ color:transparent; background:linear-gradient(180deg,#fff 18%,#fff4e8 50%,#ffd9b0 82%); -webkit-background-clip:text; background-clip:text; }
+.dg .new{ animation:roll-in .62s var(--spring) backwards; } .dg .old{ animation:roll-out .3s ease-in forwards; }
+@keyframes roll-in{ from{ opacity:0; transform:translateY(120px) scale(.84); } 40%{ opacity:1; } }
+@keyframes roll-out{ to{ opacity:0; transform:translateY(-96px) scale(.88); } }
+.clk.beat{ animation:beat .7s var(--out); }
+@keyframes beat{ from{ transform:scale(1.07); } }
+.clk.gone{ opacity:0; transform:scale(1.5); }
+.go{ position:absolute; left:780px; top:180px; width:1116px; text-align:center; font-size:168px; font-weight:760; letter-spacing:-.045em; text-shadow:0 18px 44px rgba(0,0,0,.6); opacity:0; }
+.go.show{ opacity:1; animation:in 1s var(--spring) backwards; --from:scale(.5); }
+.me{ position:absolute; left:780px; top:506px; width:1116px; display:flex; justify-content:center; align-items:center; gap:26px; }
+.me img{ width:128px; height:128px; border-radius:50%; background:#dcdcff; box-shadow:0 0 0 3px rgba(255,255,255,.7),0 12px 30px rgba(0,0,0,.5); }
+.me b{ display:block; font-size:40px; font-weight:700; text-shadow:0 1px 10px rgba(0,0,0,.6); } .me span{ display:block; font-size:27px; max-width:640px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-shadow:0 1px 8px rgba(0,0,0,.7); }
+.me .cr{ font-size:20px; margin-top:3px; color:var(--ink2); }
+.wids{ position:absolute; left:780px; top:684px; width:1116px; display:flex; gap:22px; justify-content:center; }
+.wid{ height:164px; border-radius:33px; padding:24px 32px; display:flex; align-items:center; gap:24px; }
+.wid span{ font-size:24px; color:var(--ink2); display:block; } .wid .big{ display:block; font-size:50px; font-weight:720; line-height:1.12; letter-spacing:-.025em; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.ring{ position:relative; width:116px; height:116px; } .ring>svg{ width:116px; transform:rotate(-90deg); }
+.ring circle{ fill:none; stroke-width:13; } .ring .a{ stroke:rgba(255,255,255,.15); } .ring .b{ stroke:#ff9a45; stroke-linecap:round; stroke-dasharray:302; stroke-dashoffset:302; transition:stroke-dashoffset 1.9s cubic-bezier(.3,0,.1,1); }
+.ring .p{ position:absolute; left:36px; top:35px; width:44px; height:44px; animation:thump 4s ease-in-out infinite; }
+@keyframes thump{ 0%,84%,100%{ transform:none; } 88%{ transform:scale(1.16); } 92%{ transform:scale(.98); } 96%{ transform:scale(1.1); } }
+.lat{ width:430px; } .lat>div{ width:100%; } .lat .big{ overflow:hidden; height:60px; line-height:60px; }
+.src{ position:absolute; visibility:hidden; }
+</style>
+</head>
+<body data-scene="soon" data-desk="wall menubar chat dock notes" data-boot data-sfx="boot open tick live notify">
+<div class="head in" style="--d:.05s"><span id="head">Starting Soon</span></div>
+<div class="in" style="--d:.12s;--from:scale(.82)"><div class="clk" id="clk"></div></div>
+<div class="go" id="go">Here we go!</div>
+<div class="me in" style="--d:.22s"><img class="js-avatar" alt=""><div><b class="js-name">NeoTheFox98</b><span class="js-game-wrap" hidden>Tonight: <span class="js-game" style="display:inline"></span></span><span class="cr">Art by Yushy_Norev</span></div></div>
+<div class="wids">
+  <div class="wid glass in" style="--d:.32s"><div class="ring"><svg viewBox="0 0 116 116"><circle class="a" cx="58" cy="58" r="48"/><circle class="b" id="arc" cx="58" cy="58" r="48"/></svg><span class="p" data-art="paw"></span></div><div><b class="big js-goal-now" id="now">0</b><span>of <i class="js-goal-target" id="goal" style="font-style:normal">0</i> followers</span></div></div>
+  <div class="wid lat glass in js-latest-wrap" style="--d:.4s" hidden><div><span>Newest in the pack</span><b class="big js-latest" data-fit="50"></b></div></div>
+</div>
+<div class="src" data-prism-countdown id="cd"><span class="js-cd-min"></span>:<span class="js-cd-sec"></span></div>
+<script src="../../core/prism-config.js"></script>
+<script src="foxos.js"></script>
+<script src="../../core/prism-engine.js"></script>
+<script src="../../core/prism-countdown.js"></script>
+<script>
+(function(){
+  var cd = document.getElementById('cd'), clk = document.getElementById('clk'), now = '', done = false;
+  function face(ch, cls){ var s = document.createElement('span'); s.className = cls || ''; ['sh','fg'].forEach(function(c){ var u = document.createElement('u'); u.className = c; u.textContent = ch; s.appendChild(u); }); return s; }
+  function draw(){
+    var t = cd.textContent;
+    if(t === now) return;
+    if(t.length !== now.length){
+      clk.textContent = ''; clk.classList.toggle('long', t.length > 5);
+      t.split('').forEach(function(c){ var d = document.createElement('div'); d.className = 'dg' + (c === ':' ? ' colon' : ''); d.appendChild(face(c)); clk.appendChild(d); });
+    } else t.split('').forEach(function(c, i){
+      if(c === now[i]) return;
+      var d = clk.children[i];
+      Array.prototype.slice.call(d.children, 0, -1).forEach(function(x){ x.remove(); });
+      var old = d.lastChild; old.className = 'old'; d.appendChild(face(c, 'new'));
+      FOXOS.later(function(){ old.remove(); }, FOXOS.still ? 0 : 320);
+    });
+    now = t;
+    if(cd.classList.contains('cd-final') || /^00:(10|0[1-9])$/.test(t)){ FOXOS.play('tick'); clk.classList.remove('beat'); void clk.offsetWidth; clk.classList.add('beat'); }
+    var over = /^0+:00$/.test(t);
+    if(over && !done){ clk.classList.add('gone'); document.getElementById('go').classList.add('show'); document.getElementById('head').textContent = 'The den is open'; FOXOS.play('live'); FOXOS.hop('.dock .app.fox'); }
+    if(!over && done){ clk.classList.remove('gone'); document.getElementById('go').classList.remove('show'); document.getElementById('head').textContent = 'Starting Soon'; }
+    done = over;
+  }
+  new MutationObserver(draw).observe(cd, { childList:true, characterData:true, subtree:true }); draw();
+  /* goal ring */
+  var a = document.getElementById('now'), g = document.getElementById('goal'), arc = document.getElementById('arc');
+  function num(el){ return parseInt(el.textContent.replace(/\D/g, ''), 10) || 0; }
+  function ring(){ var t = num(g); arc.style.strokeDashoffset = t ? 302 * (1 - Math.min(1, num(a) / t)) : 302; }
+  FOXOS.ready(function(){ FOXOS.play('open', .8); FOXOS.later(ring, 500); [a, g].forEach(function(el){ new MutationObserver(ring).observe(el, { childList:true }); }); });
+})();
+</script>
+</body>
+</html>

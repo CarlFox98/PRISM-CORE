@@ -27,6 +27,8 @@ PRISM ships these sets, each its own folder next to modern/ and retro/:
                    files, with the @night blocks in its CSS switched on and the
                    night-inked pictures (themes/linocut/night/) in place of the day's
     prism-linocut-nye     the night set dressed for New Year's Eve (@nye blocks, nye/)
+    prism-foxos    2.13 FoxOS: January, a dark desktop with its own sounds
+                   (source: themes/foxos/)
 
 Each name must also be listed in stream-manager's config.json "scene_sets"
 for the dashboard to offer it (restart Stream Manager after editing that).
@@ -133,6 +135,7 @@ SETS = {
     "prism-linocut": "linocut",    # seasonal (December); switch to it by hand
     "prism-linocut-night": "linocut",
     "prism-linocut-nye": "linocut",      # one night only: New Year's Eve
+    "prism-foxos": "foxos",        # seasonal (January); switch to it by hand
 }
 
 # Variants: built from another set's source, so there is one theme to maintain.
